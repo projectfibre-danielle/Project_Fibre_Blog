@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/Project_Fibre_Blog/',
+    base: '/',
     plugins: [
       react(),
       tailwindcss(),
