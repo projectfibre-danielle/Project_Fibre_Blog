@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Bookmark, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark } from 'lucide-react';
 import { BlogPost } from '../types/blog';
+import { FolderCard } from './FolderCard';
 import { GiscusComments } from './GiscusComments';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { ResilientImage } from './ResilientImage';
@@ -67,11 +68,11 @@ export const PostReader: React.FC<PostReaderProps> = ({
     <article className="relative pb-24">
       {/* Subtle top reading depth progress bar */}
       <div
-        className="fixed top-16 left-0 right-0 h-[3px] bg-[#e8b4c8]/30 z-30 pointer-events-none"
+        className="fixed top-16 left-0 right-0 h-[3px] bg-border/30 z-30 pointer-events-none"
         aria-hidden="true"
       >
         <div
-          className="h-full bg-[#2d1f3d] transition-transform duration-100 origin-left"
+          className="h-full bg-primary transition-transform duration-100 origin-left"
           style={{ transform: `scaleX(${scrollProgress / 100})` }}
         />
       </div>
@@ -81,7 +82,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#2d1f3d] hover:bg-[#e8b4c8]/25 transition-colors py-2 px-3.5 -ml-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d1f3d]"
+          className="inline-flex items-center gap-2 text-sm font-semibold glossy-secondary py-2 px-4 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft size={16} />
           <span>Back to Blog Posts</span>
@@ -91,10 +92,8 @@ export const PostReader: React.FC<PostReaderProps> = ({
           <button
             type="button"
             onClick={() => onToggleSave(post.id)}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d1f3d] ${
-              isSaved
-                ? 'bg-[#e8b4c8] border-[#e8b4c8] text-[#2d1f3d]'
-                : 'bg-white border-[#e8b4c8]/70 text-[#2d1f3d] hover:bg-[#e8b4c8]/20'
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              isSaved ? 'glossy-primary' : 'glossy-secondary'
             }`}
           >
             <Bookmark size={14} className={isSaved ? 'fill-current' : ''} />
@@ -105,7 +104,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
 
       {/* Editorial Essay Header */}
       <header className="max-w-[920px] mx-auto px-4 sm:px-6 text-center pt-4 pb-10">
-        <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-spec tracking-wider text-[#685879] mb-4">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-mono tracking-wider text-muted-foreground mb-4">
           <span>{post.category}</span>
           <span aria-hidden="true">·</span>
           <time dateTime={post.isoDate}>{post.publishedAt}</time>
@@ -119,138 +118,157 @@ export const PostReader: React.FC<PostReaderProps> = ({
           )}
         </div>
 
-        <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#2d1f3d] leading-[1.12] tracking-tight text-balance">
+        <h1 className="font-heading text-3xl sm:text-5xl text-foreground">
           {safeTitle}
         </h1>
 
         {safeExcerpt && (
-          <p className="mt-5 text-base sm:text-lg text-[#4f4448] max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             {safeExcerpt}
           </p>
         )}
 
-        <div className="mt-7 inline-flex items-center gap-3 text-left">
+        <div className="mt-7 inline-flex items-center gap-3 text-left px-4 py-2 rounded-full glossy-card">
           {post.author?.avatar ? (
             <ResilientImage
               src={post.author.avatar}
               alt={authorName}
-              className="w-11 h-11 rounded-full object-cover border border-[#f2e7eb]"
+              className="w-10 h-10 rounded-full object-cover border border-border/60"
             />
           ) : (
             <div
-              className="w-11 h-11 rounded-full bg-[#ffd8e6] border border-[#e8b4c8] flex items-center justify-center font-display text-base font-bold text-[#301120]"
+              className="w-10 h-10 rounded-full glossy-primary flex items-center justify-center font-heading text-base"
               aria-hidden="true"
             >
               {authorName.charAt(0).toUpperCase()}
             </div>
           )}
-          <div>
-            <div className="text-sm font-semibold text-[#2d1f3d]">
+          <div className="pr-2">
+            <div className="text-sm font-semibold text-foreground">
               {authorName}
             </div>
-            <div className="text-xs text-[#4f4448]">{authorRole}</div>
+            <div className="text-xs text-muted-foreground">{authorRole}</div>
           </div>
         </div>
       </header>
 
-      {/* Cover Media */}
+      {/* Cover Media inside Manila Folder */}
       {post.coverImage && (
         <figure className="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-12 mb-12">
-          <div className="overflow-hidden rounded-[2rem] border border-[#f2e7eb] bg-[#f7f3ed] shadow-sm">
+          <FolderCard
+            tabLabel="Studio Plate"
+            bodyClassName="overflow-hidden"
+          >
             <ResilientImage
               src={post.coverImage}
               alt={safeTitle}
               className="w-full aspect-[16/9] object-cover"
             />
-          </div>
+          </FolderCard>
           {post.coverCaption && (
-            <figcaption className="mt-3 text-xs sm:text-sm text-[#4f4448] italic text-center">
+            <figcaption className="mt-3 text-xs sm:text-sm text-muted-foreground italic text-center">
               {post.coverCaption}
             </figcaption>
           )}
         </figure>
       )}
 
-      {/* Reading Canvas: 2-Column Asymmetric Grid if specs/notes exist, centered editorial column otherwise */}
+      {/* Reading Canvas inside Manila Project File Folder */}
       {safeSpecs.length > 0 || post.butterTip || post.sageCheck ? (
-        <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-8 max-w-[68ch]">
-            <MarkdownRenderer content={safeMarkdown} />
-          </div>
+        <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <FolderCard
+            className="lg:col-span-8"
+            tabLabel={`${post.category} · Project Notes`}
+            bodyClassName="p-6 sm:p-10"
+          >
+            <div className="folder-crease pt-3 -mt-2">
+              <MarkdownRenderer content={safeMarkdown} />
+            </div>
+          </FolderCard>
 
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
             {safeSpecs.length > 0 && (
-              <div className="p-6 rounded-3xl bg-white border border-[#f2e7eb] shadow-sm">
-                <h2 className="font-display text-base font-bold text-[#2d1f3d] mb-4">
-                  Loom &amp; Gauge Specs
-                </h2>
-                <dl className="divide-y divide-[#f2e7eb]">
+              <FolderCard
+                tabLabel="Loom & Gauge Specs"
+                bodyClassName="p-6"
+              >
+                <dl className="divide-y divide-border/45">
                   {safeSpecs.map((spec) => (
                     <div
                       key={spec.label}
                       className="py-2.5 flex items-baseline justify-between gap-4"
                     >
-                      <dt className="font-spec text-xs font-semibold text-[#685879] tracking-wide">
+                      <dt className="font-mono text-xs font-semibold text-muted-foreground tracking-wide">
                         {spec.label}
                       </dt>
-                      <dd className="font-spec text-sm font-semibold text-[#2d1f3d] tabular-nums text-right">
+                      <dd className="font-mono text-sm font-semibold text-foreground tabular-nums text-right">
                         {spec.value}
                       </dd>
                     </div>
                   ))}
                 </dl>
-              </div>
+              </FolderCard>
             )}
 
             {post.butterTip && (
-              <div className="p-6 rounded-3xl bg-[#fef3c7]/80 border border-[#f2e7eb]">
-                <div className="font-spec text-xs font-bold tracking-wide text-[#6b4455] mb-2">
-                  Atelier Pattern Note
-                </div>
-                <p className="text-sm leading-relaxed text-[#2d1f3d]">
+              <FolderCard
+                tabLabel="Atelier Pattern Note"
+                bodyClassName="p-6"
+              >
+                <p className="text-sm leading-relaxed text-card-foreground">
                   {post.butterTip}
                 </p>
-              </div>
+              </FolderCard>
             )}
 
             {post.sageCheck && (
-              <div className="p-6 rounded-3xl bg-[#d1fae5]/70 border border-[#f2e7eb]">
-                <div className="font-spec text-xs font-bold tracking-wide text-[#2d1f3d] mb-2">
-                  Gauge &amp; Fibre Check
-                </div>
-                <p className="text-sm leading-relaxed text-[#1c1c18]">
+              <FolderCard
+                tabLabel="Gauge & Fibre Check"
+                bodyClassName="p-6"
+              >
+                <p className="text-sm leading-relaxed text-card-foreground">
                   {post.sageCheck}
                 </p>
-              </div>
+              </FolderCard>
             )}
           </aside>
         </div>
       ) : (
-        <div className="max-w-[780px] mx-auto px-4 sm:px-6">
-          <MarkdownRenderer content={safeMarkdown} />
+        <div className="max-w-[840px] mx-auto px-4 sm:px-6">
+          <FolderCard
+            tabLabel={`${post.category} · Project Notes`}
+            bodyClassName="p-6 sm:p-10 lg:p-12"
+          >
+            <div className="folder-crease pt-3 -mt-2">
+              <MarkdownRenderer content={safeMarkdown} />
+            </div>
+          </FolderCard>
         </div>
       )}
 
       {/* Reader Comments via Giscus (GitHub Discussions) */}
       <GiscusComments key={post.slug || post.id} slug={post.slug || post.id} title={safeTitle} />
 
-      {/* Previous / Next Essay Navigation */}
+      {/* Previous / Next Essay Manila Folder Navigation */}
       <nav
-        className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 mt-16 pt-10 border-t border-[#f2e7eb] grid grid-cols-1 md:grid-cols-2 gap-6"
+        className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 mt-16 pt-10 border-t border-border/45 grid grid-cols-1 md:grid-cols-2 gap-6"
         aria-label="Adjacent essays"
       >
         {prevPost ? (
           <button
             type="button"
             onClick={() => onSelectPost(prevPost.slug)}
-            className="text-left p-6 rounded-3xl marshmallow-card group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c5264]"
+            className="folder-shell folder-shell-interactive text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
           >
-            <div className="inline-flex items-center gap-1.5 text-xs font-spec font-semibold text-[#685879] mb-2">
-              <ArrowLeft size={14} />
+            <div className="folder-back-flap" aria-hidden="true" />
+            <div className="folder-tab">
+              <ArrowLeft size={13} />
               <span>Previous Essay</span>
             </div>
-            <div className="font-display text-lg font-bold text-[#2d1f3d] group-hover:text-[#7c5264] transition-colors">
-              {prevPost.title}
+            <div className="folder-body p-6 w-full">
+              <div className="font-heading text-lg text-foreground group-hover:text-primary transition-colors">
+                {prevPost.title}
+              </div>
             </div>
           </button>
         ) : (
@@ -261,14 +279,17 @@ export const PostReader: React.FC<PostReaderProps> = ({
           <button
             type="button"
             onClick={() => onSelectPost(nextPost.slug)}
-            className="text-left md:text-right p-6 rounded-3xl marshmallow-card group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c5264]"
+            className="folder-shell folder-shell-interactive text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
           >
-            <div className="inline-flex items-center gap-1.5 text-xs font-spec font-semibold text-[#685879] mb-2 md:justify-end w-full">
+            <div className="folder-back-flap" aria-hidden="true" />
+            <div className="folder-tab">
               <span>Next Essay</span>
-              <ArrowRight size={14} />
+              <ArrowRight size={13} />
             </div>
-            <div className="font-display text-lg font-bold text-[#2d1f3d] group-hover:text-[#7c5264] transition-colors">
-              {nextPost.title}
+            <div className="folder-body p-6 w-full md:text-right">
+              <div className="font-heading text-lg text-foreground group-hover:text-primary transition-colors">
+                {nextPost.title}
+              </div>
             </div>
           </button>
         )}

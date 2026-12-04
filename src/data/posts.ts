@@ -142,7 +142,12 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
   const excerpt = rawExcerpt.trim()
     ? rawExcerpt.trim()
     : markdownBody
-    ? markdownBody.replace(/[#*_>`-]/g, '').trim().slice(0, 160)
+    ? markdownBody
+        .replace(/\[\[\s*(?:interactive-draft|weaving-draft)\s*\]\]/gi, '')
+        .replace(/<interactive-draft[^>]*>[\s\S]*?<\/interactive-draft>/gi, '')
+        .replace(/[#*_>`-]/g, '')
+        .trim()
+        .slice(0, 160)
     : '';
 
   const rawDateCandidate =

@@ -1,0 +1,269 @@
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playwrite+IT+Moderna:wght@100..400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Classic UI — Day preset (inverted from Night: soft rose #e8b4c8 background + deep plum #2d1f3d buttons) */
+  :root {
+    --background: 337 53% 81%;
+    --foreground: 268 36% 15%;
+    --card: 337 55% 93%;
+    --card-foreground: 268 36% 15%;
+    --popover: 337 55% 95%;
+    --popover-foreground: 268 36% 15%;
+    --primary: 268 33% 18%;
+    --primary-foreground: 337 53% 93%;
+    --secondary: 337 42% 73%;
+    --secondary-foreground: 268 36% 15%;
+    --muted: 337 38% 86%;
+    --muted-foreground: 268 24% 28%;
+    --accent: 268 24% 88%;
+    --accent-foreground: 268 36% 16%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 268 22% 62%;
+    --input: 268 22% 58%;
+    --ring: 268 33% 20%;
+    --chart-1: 268 33% 24%;
+    --chart-2: 330 55% 58%;
+    --chart-3: 165 45% 42%;
+    --chart-4: 45 75% 52%;
+    --chart-5: 200 55% 50%;
+    /* Filled draft grid cells */
+    --thread-fill: 268 33% 18%;
+    --tieup-fill: 330 60% 56%;
+    --tieup-sunk-fill: 270 35% 45%;
+    --treadling-fill: 270 40% 48%;
+    --tieup-text: 0 0% 100%;
+    /* Repeat brackets print in the deep brand plum so they stay legible on paper */
+    --bracket-ink: 268 33% 18%;
+    --radius: 1rem;
+    --font-heading: 'Playwrite IT Moderna', ui-serif, Georgia, serif;
+    --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Playwrite IT Moderna', ui-serif, Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sidebar-background: 337 50% 85%;
+    --sidebar-foreground: 268 36% 15%;
+    --sidebar-primary: 268 33% 18%;
+    --sidebar-primary-foreground: 337 53% 93%;
+    --sidebar-accent: 337 42% 76%;
+    --sidebar-accent-foreground: 268 36% 15%;
+    --sidebar-border: 268 22% 64%;
+    --sidebar-ring: 268 33% 20%;
+  }
+
+  /* Classic UI — Night preset (brand pair #2d1f3d deep plum + #e8b4c8 soft rose) */
+  .dark {
+    --background: 268 33% 11%;
+    --foreground: 337 45% 93%;
+    --card: 268 30% 15%;
+    --card-foreground: 337 45% 93%;
+    --popover: 268 30% 15%;
+    --popover-foreground: 337 45% 93%;
+    --primary: 337 53% 81%;
+    --primary-foreground: 268 33% 18%;
+    --secondary: 268 24% 24%;
+    --secondary-foreground: 337 40% 92%;
+    --muted: 268 20% 20%;
+    --muted-foreground: 337 18% 72%;
+    --accent: 337 32% 26%;
+    --accent-foreground: 337 45% 92%;
+    --destructive: 0 55% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 268 22% 27%;
+    --input: 268 22% 27%;
+    --ring: 337 53% 81%;
+    --chart-1: 337 53% 81%;
+    --chart-2: 268 40% 65%;
+    --chart-3: 165 40% 60%;
+    --chart-4: 45 75% 70%;
+    --chart-5: 200 55% 68%;
+    --thread-fill: 337 50% 84%;
+    --tieup-fill: 330 60% 65%;
+    --tieup-sunk-fill: 270 35% 52%;
+    --treadling-fill: 270 40% 58%;
+    --tieup-text: 0 0% 100%;
+    --bracket-ink: 268 33% 18%;
+    --sidebar-background: 268 33% 13%;
+    --sidebar-foreground: 337 40% 92%;
+    --sidebar-primary: 337 53% 81%;
+    --sidebar-primary-foreground: 268 33% 18%;
+    --sidebar-accent: 268 24% 22%;
+    --sidebar-accent-foreground: 337 40% 90%;
+    --sidebar-border: 268 20% 24%;
+    --sidebar-ring: 337 53% 81%;
+  }
+
+  /* "Let's Get Kraken" UI — Day preset (crisp white & black + DotGothic16 headings) */
+  :root[data-ui="kraken"] {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 4%;
+    --card: 0 0% 99%;
+    --card-foreground: 0 0% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 4%;
+    --primary: 0 0% 6%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 10%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 34%;
+    --accent: 0 0% 92%;
+    --accent-foreground: 0 0% 6%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 80%;
+    --input: 0 0% 80%;
+    --ring: 0 0% 10%;
+    --thread-fill: 0 0% 6%;
+    --tieup-fill: 0 0% 10%;
+    --tieup-sunk-fill: 0 0% 42%;
+    --treadling-fill: 0 0% 6%;
+    --tieup-text: 0 0% 100%;
+    --bracket-ink: 0 0% 6%;
+    --font-heading: 'DotGothic16', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'DotGothic16', ui-sans-serif, system-ui, sans-serif;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 0 0% 6%;
+    --sidebar-primary: 0 0% 6%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 92%;
+    --sidebar-accent-foreground: 0 0% 6%;
+    --sidebar-border: 0 0% 82%;
+    --sidebar-ring: 0 0% 10%;
+  }
+
+  /* "Let's Get Kraken" UI — Night preset (black with coder green + DotGothic16 headings) */
+  :root[data-ui="kraken"].dark {
+    --background: 0 0% 2%;
+    --foreground: 135 100% 62%;
+    --card: 0 0% 5%;
+    --card-foreground: 135 100% 62%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 135 100% 62%;
+    --primary: 135 95% 48%;
+    --primary-foreground: 0 0% 2%;
+    --secondary: 135 28% 11%;
+    --secondary-foreground: 135 92% 72%;
+    --muted: 135 20% 8%;
+    --muted-foreground: 135 58% 52%;
+    --accent: 135 32% 13%;
+    --accent-foreground: 135 95% 74%;
+    --destructive: 0 65% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 135 45% 22%;
+    --input: 135 45% 22%;
+    --ring: 135 95% 50%;
+    --thread-fill: 135 95% 52%;
+    --tieup-fill: 135 95% 48%;
+    --tieup-sunk-fill: 135 55% 26%;
+    --treadling-fill: 135 95% 48%;
+    --tieup-text: 0 0% 3%;
+    --bracket-ink: 0 0% 6%;
+    --font-heading: 'DotGothic16', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'DotGothic16', ui-sans-serif, system-ui, sans-serif;
+    --sidebar-background: 0 0% 4%;
+    --sidebar-foreground: 135 95% 60%;
+    --sidebar-primary: 135 95% 48%;
+    --sidebar-primary-foreground: 0 0% 2%;
+    --sidebar-accent: 135 28% 12%;
+    --sidebar-accent-foreground: 135 95% 70%;
+    --sidebar-border: 135 45% 20%;
+    --sidebar-ring: 135 95% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body leading-relaxed;
+  }
+
+  button, label, input, select, textarea {
+    @apply font-body;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading;
+    font-weight: 400;
+    font-synthesis-weight: none;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .font-heading, .font-display {
+    font-weight: 400;
+    font-synthesis-weight: none;
+  }
+}
+
+/* Liquid / glossy surface polish for the Classic UI */
+:root:not([data-ui="kraken"]) body {
+  background-image:
+    radial-gradient(circle at 12% 8%, hsla(337, 72%, 90%, 0.45) 0%, transparent 46%),
+    radial-gradient(circle at 88% 16%, hsla(268, 40%, 74%, 0.22) 0%, transparent 44%),
+    radial-gradient(circle at 50% 100%, hsla(337, 65%, 88%, 0.35) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
+:root:not([data-ui="kraken"]).dark body {
+  background-image:
+    radial-gradient(circle at 14% 10%, hsla(337, 55%, 45%, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 86% 18%, hsla(268, 55%, 36%, 0.35) 0%, transparent 48%),
+    radial-gradient(circle at 50% 100%, hsla(337, 50%, 35%, 0.16) 0%, transparent 50%);
+}
+
+:root:not([data-ui="kraken"]) .bg-card {
+  background-color: hsla(var(--card) / 0.84);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 0 rgba(45, 31, 61, 0.08),
+    0 10px 28px -12px rgba(45, 31, 61, 0.22);
+}
+
+:root:not([data-ui="kraken"]).dark .bg-card {
+  background-color: hsla(var(--card) / 0.76);
+  box-shadow:
+    inset 0 1px 0 0 rgba(232, 180, 200, 0.2),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 12px 30px -12px rgba(0, 0, 0, 0.55);
+}
+
+:root:not([data-ui="kraken"]) [role="dialog"],
+:root:not([data-ui="kraken"]) .bg-popover {
+  background-color: hsla(var(--popover) / 0.88);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
+    0 18px 42px -14px rgba(45, 31, 61, 0.25);
+}
+
+:root:not([data-ui="kraken"]).dark [role="dialog"],
+:root:not([data-ui="kraken"]).dark .bg-popover {
+  background-color: hsla(var(--popover) / 0.88);
+  box-shadow:
+    inset 0 1px 0 0 rgba(232, 180, 200, 0.18),
+    0 20px 44px -12px rgba(0, 0, 0, 0.65);
+}
+
+:root:not([data-ui="kraken"]) button.bg-primary,
+:root:not([data-ui="kraken"]) a.bg-primary {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 52%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
+    0 6px 16px -6px hsla(var(--primary) / 0.55);
+}

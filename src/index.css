@@ -1,85 +1,709 @@
 @import "tailwindcss";
 
-@theme {
-  --font-display: "Epilogue", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-spec: "Space Grotesk", ui-monospace, monospace;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --color-cream: #fdf9f3;
-  --color-cream-soft: #faf6f0;
-  --color-cream-low: #f7f3ed;
-  --color-cream-container: #f1ede7;
-  --color-cream-high: #ebe8e2;
-  --color-ink: #1c1c18;
-  --color-plum: #2d1f3d;
-  --color-plum-muted: #4f4448;
-  --color-rose-deep: #7c5264;
-  --color-rose-blossom: #e8b4c8;
-  --color-rose-fixed: #ffd8e6;
-  --color-rose-hairline: #f2e7eb;
-  --color-outline-soft: #d3c2c7;
-  --color-lilac: #d8b4e2;
-  --color-lilac-soft: #ead5fd;
-  --color-lilac-deep: #685879;
-  --color-butter: #fef3c7;
-  --color-sage: #d1fae5;
+/* ============================================================================
+   SECTION 1: PROJECT FIBRE: WEAVE — BRAND TYPOGRAPHY & COLOR TOKENS
+   (Copy Sections 1–3 into your separate publisher repo for an exact preview.)
+   Requires Google Fonts:
+   - Playwrite IT Moderna (wght 100..400) — Display & Headings
+   - IBM Plex Sans (wght 400, 500, 600, 700, italic) — Body & UI
+   - System monospace stack — Technical Specs & Draft Readouts
+   ============================================================================ */
+
+@theme {
+  --font-heading: 'Playwrite IT Moderna', ui-serif, Georgia, serif;
+  --font-display: 'Playwrite IT Moderna', ui-serif, Georgia, serif;
+  --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-spec: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-brand-plum: #2d1f3d;
+  --color-brand-rose: #e8b4c8;
 }
 
 @layer base {
+  /* Classic UI — Day preset (soft rose #e8b4c8 background + deep plum #2d1f3d buttons) */
+  :root {
+    --background: 337 53% 81%;
+    --foreground: 268 36% 15%;
+    --card: 337 55% 93%;
+    --card-foreground: 268 36% 15%;
+    --popover: 337 55% 95%;
+    --popover-foreground: 268 36% 15%;
+    --primary: 268 33% 18%;
+    --primary-foreground: 337 53% 93%;
+    --secondary: 337 42% 73%;
+    --secondary-foreground: 268 36% 15%;
+    --muted: 337 38% 86%;
+    --muted-foreground: 268 24% 28%;
+    --accent: 268 24% 88%;
+    --accent-foreground: 268 36% 16%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 268 22% 62%;
+    --input: 268 22% 58%;
+    --ring: 268 33% 20%;
+
+    /* Weaving draft grid tokens */
+    --thread-fill: 268 33% 18%;
+    --tieup-fill: 330 60% 56%;
+    --tieup-sunk-fill: 270 35% 45%;
+    --treadling-fill: 270 40% 48%;
+    --tieup-text: 0 0% 100%;
+    --bracket-ink: 268 33% 18%;
+
+    /* Typography variables */
+    --radius: 1rem;
+    --font-heading: 'Playwrite IT Moderna', ui-serif, Georgia, serif;
+    --font-display: 'Playwrite IT Moderna', ui-serif, Georgia, serif;
+    --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --heading-tracking: 0.01em;
+    --heading-leading: 1.35;
+
+    /* Glossy surface variables (Day) */
+    --glass-card-bg: hsla(var(--card) / 0.86);
+    --glass-card-solid-bg: hsla(var(--card) / 0.94);
+    --glass-popover-bg: hsla(var(--popover) / 0.9);
+    --glass-inset-top: rgba(255, 255, 255, 0.72);
+    --glass-inset-bottom: rgba(45, 31, 61, 0.08);
+    --glass-drop-shadow: 0 10px 28px -12px rgba(45, 31, 61, 0.22);
+    --glass-hover-shadow: 0 18px 36px -12px rgba(45, 31, 61, 0.28);
+    --glass-primary-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 52%);
+    --glass-primary-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 6px 16px -6px hsla(var(--primary) / 0.55);
+  }
+
+  /* Classic UI — Night preset (#2d1f3d deep plum background + #e8b4c8 soft rose primary) */
+  .dark {
+    --background: 268 33% 11%;
+    --foreground: 337 45% 93%;
+    --card: 268 30% 15%;
+    --card-foreground: 337 45% 93%;
+    --popover: 268 30% 15%;
+    --popover-foreground: 337 45% 93%;
+    --primary: 337 53% 81%;
+    --primary-foreground: 268 33% 18%;
+    --secondary: 268 24% 24%;
+    --secondary-foreground: 337 40% 92%;
+    --muted: 268 20% 20%;
+    --muted-foreground: 337 18% 72%;
+    --accent: 337 32% 26%;
+    --accent-foreground: 337 45% 92%;
+    --destructive: 0 55% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 268 22% 27%;
+    --input: 268 22% 27%;
+    --ring: 337 53% 81%;
+
+    /* Weaving draft grid tokens */
+    --thread-fill: 337 50% 84%;
+    --tieup-fill: 330 60% 65%;
+    --tieup-sunk-fill: 270 35% 52%;
+    --treadling-fill: 270 40% 58%;
+    --tieup-text: 0 0% 100%;
+    --bracket-ink: 337 50% 84%;
+
+    /* Glossy surface variables (Night) */
+    --glass-card-bg: hsla(var(--card) / 0.78);
+    --glass-card-solid-bg: hsla(var(--card) / 0.88);
+    --glass-popover-bg: hsla(var(--popover) / 0.88);
+    --glass-inset-top: rgba(232, 180, 200, 0.22);
+    --glass-inset-bottom: rgba(0, 0, 0, 0.35);
+    --glass-drop-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+    --glass-hover-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.68);
+    --glass-primary-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 54%);
+    --glass-primary-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.52), 0 8px 20px -6px rgba(232, 180, 200, 0.35);
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
   html {
-    background-color: #fdf9f3;
-    color: #1c1c18;
-    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-body);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   body {
-    background-color: #fdf9f3;
-    color: #1c1c18;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-body);
+    line-height: 1.65;
     overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 12% 8%, hsla(337, 72%, 90%, 0.45) 0%, transparent 46%),
+      radial-gradient(circle at 88% 16%, hsla(268, 40%, 74%, 0.22) 0%, transparent 44%),
+      radial-gradient(circle at 50% 100%, hsla(337, 65%, 88%, 0.35) 0%, transparent 50%);
+    background-attachment: fixed;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(circle at 14% 10%, hsla(337, 55%, 45%, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 86% 18%, hsla(268, 55%, 36%, 0.35) 0%, transparent 48%),
+      radial-gradient(circle at 50% 100%, hsla(337, 50%, 35%, 0.16) 0%, transparent 50%);
+  }
+
+  button, label, input, select, textarea {
+    font-family: var(--font-body);
   }
 
   h1, h2, h3, h4 {
-    font-family: "Epilogue", ui-sans-serif, system-ui, sans-serif;
-    color: #2d1f3d;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-synthesis-weight: none;
+    letter-spacing: var(--heading-tracking);
+    line-height: var(--heading-leading);
+    text-wrap: balance;
+    color: hsl(var(--foreground));
+  }
+
+  .font-heading, .font-display {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-synthesis-weight: none;
+    letter-spacing: var(--heading-tracking);
   }
 }
 
+/* ============================================================================
+   SECTION 2: GLOSSY DAY / NIGHT LIQUID SURFACE UTILITIES
+   ============================================================================ */
+
+.bg-card,
+.glossy-card {
+  background-color: var(--glass-card-bg);
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsla(var(--border) / 0.72);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inset-top),
+    inset 0 -1px 0 0 var(--glass-inset-bottom),
+    var(--glass-drop-shadow);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 220ms ease;
+}
+
+.glossy-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: hsl(var(--primary) / 0.55);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inset-top),
+    inset 0 -1px 0 0 var(--glass-inset-bottom),
+    var(--glass-hover-shadow);
+}
+
+.glossy-reading-sheet {
+  background-color: var(--glass-card-solid-bg);
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsla(var(--border) / 0.75);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inset-top),
+    inset 0 -1px 0 0 var(--glass-inset-bottom),
+    var(--glass-drop-shadow);
+}
+
+.glossy-popover {
+  background-color: var(--glass-popover-bg);
+  color: hsl(var(--popover-foreground));
+  border: 1px solid hsla(var(--border) / 0.75);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inset-top),
+    0 18px 42px -14px rgba(45, 31, 61, 0.25);
+}
+
+.dark .glossy-popover {
+  box-shadow:
+    inset 0 1px 0 0 rgba(232, 180, 200, 0.18),
+    0 20px 44px -12px rgba(0, 0, 0, 0.65);
+}
+
+.glossy-primary,
+button.bg-primary,
+a.bg-primary {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  background-image: var(--glass-primary-sheen);
+  box-shadow: var(--glass-primary-shadow);
+  transition:
+    transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 150ms ease,
+    box-shadow 150ms ease,
+    background-color 180ms ease;
+}
+
+.glossy-primary:hover,
+button.bg-primary:hover,
+a.bg-primary:hover {
+  filter: brightness(1.06);
+}
+
+.glossy-secondary {
+  background-color: hsla(var(--secondary) / 0.72);
+  color: hsl(var(--secondary-foreground));
+  border: 1px solid hsla(var(--border) / 0.65);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+.glossy-secondary:hover {
+  background-color: hsla(var(--secondary) / 0.92);
+}
+
+.glossy-plum-panel {
+  background-color: #2d1f3d;
+  color: #f5e5ec;
+  border: 1px solid rgba(232, 180, 200, 0.32);
+  background-image: linear-gradient(160deg, rgba(232, 180, 200, 0.12) 0%, rgba(45, 31, 61, 0) 55%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(232, 180, 200, 0.28),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.4),
+    0 16px 36px -14px rgba(24, 14, 36, 0.45);
+}
+
+/* Manila Project File Folder Card Silhouette (Day & Night tokens preserved) */
+.folder-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.folder-shell-interactive:hover {
+  transform: translateY(-3px);
+}
+
+.folder-shell-interactive:hover .folder-body {
+  border-color: hsl(var(--primary) / 0.6);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inset-top),
+    inset 0 -1px 0 0 var(--glass-inset-bottom),
+    var(--glass-hover-shadow);
+}
+
+/* Back leaf of the project folder peeking above the top-right edge */
+.folder-back-flap {
+  position: absolute;
+  top: 0.42rem;
+  left: 2.25rem;
+  right: 0.85rem;
+  height: 1.9rem;
+  border-top-left-radius: 0.7rem;
+  border-top-right-radius: 0.9rem;
+  background-color: hsla(var(--secondary) / 0.76);
+  border: 1px solid hsla(var(--border) / 0.7);
+  box-shadow: inset 0 1px 0 0 var(--glass-inset-top);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dark .folder-back-flap {
+  background-color: hsla(var(--muted) / 0.92);
+}
+
+/* Die-cut top-left manila folder tab seamlessly joined to .folder-body */
+.folder-tab {
+  position: relative;
+  z-index: 3;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 1.95rem;
+  max-width: calc(100% - 2.25rem);
+  margin-bottom: -1px;
+  padding: 0.3rem 1.15rem 0.24rem 0.95rem;
+  border-top-left-radius: 0.7rem;
+  border-top-right-radius: 0.95rem;
+  background-color: var(--glass-card-solid-bg);
+  color: hsl(var(--foreground));
+  border-top: 1px solid hsla(var(--border) / 0.78);
+  border-left: 1px solid hsla(var(--border) / 0.78);
+  border-right: 1px solid hsla(var(--border) / 0.78);
+  border-bottom: 0;
+  box-shadow: inset 0 1px 0 0 var(--glass-inset-top);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.folder-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background-color: var(--glass-card-solid-bg);
+  pointer-events: none;
+}
+
+/* Front face of the manila project folder */
+.folder-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  border-radius: 0 1.25rem 1.25rem 1.25rem;
+  background-color: var(--glass-card-solid-bg);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0) 20%
+  );
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsla(var(--border) / 0.78);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inset-top),
+    inset 0 -1px 0 0 var(--glass-inset-bottom),
+    var(--glass-drop-shadow);
+  transition:
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 220ms ease;
+}
+
+.dark .folder-body {
+  background-image: linear-gradient(
+    180deg,
+    rgba(232, 180, 200, 0.08) 0%,
+    rgba(232, 180, 200, 0) 22%
+  );
+}
+
+/* Subtle horizontal folder score/crease line inside top of front pocket */
+.folder-crease {
+  border-top: 1px solid hsla(var(--border) / 0.28);
+}
+
+/* Deep Plum Manila Folder variant (keeps #2d1f3d & #e8b4c8 accent card look) */
+.folder-shell-plum .folder-back-flap {
+  background-color: #211530;
+  border-color: rgba(232, 180, 200, 0.24);
+}
+
+.folder-shell-plum .folder-tab {
+  background-color: #2d1f3d;
+  color: #e8b4c8;
+  border-color: rgba(232, 180, 200, 0.38);
+  box-shadow: inset 0 1px 0 0 rgba(232, 180, 200, 0.28);
+}
+
+.folder-shell-plum .folder-tab::after {
+  background-color: #2d1f3d;
+}
+
+.folder-shell-plum .folder-body {
+  background-color: #2d1f3d;
+  color: #f5e5ec;
+  border-color: rgba(232, 180, 200, 0.38);
+  background-image: linear-gradient(
+    180deg,
+    rgba(232, 180, 200, 0.14) 0%,
+    rgba(45, 31, 61, 0) 28%
+  );
+  box-shadow:
+    inset 0 1px 0 0 rgba(232, 180, 200, 0.26),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.4),
+    0 16px 36px -14px rgba(24, 14, 36, 0.45);
+}
+
 .knitted-dot-mesh {
-  background-image: radial-gradient(#2d1f3d16 1px, transparent 1px);
+  background-image: radial-gradient(hsla(var(--foreground) / 0.09) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
-.marshmallow-card {
-  background-color: #ffffff;
-  border: 1px solid rgba(232, 180, 200, 0.55);
-  box-shadow: 0 10px 30px -14px rgba(45, 31, 61, 0.1);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
-}
-
-.marshmallow-card:hover {
-  transform: translateY(-2px);
-  border-color: #e8b4c8;
-  box-shadow: 0 18px 36px -14px rgba(45, 31, 61, 0.16);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .marshmallow-card,
+  .glossy-card,
+  .glossy-primary,
   * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
 }
 
-/* Editorial Drop Cap for Article Reader */
+/* ============================================================================
+   SECTION 3: SCOPED MARKDOWN POST STYLES (.prose-fibre)
+   (Inherits exact brand typography, weights, tracking & Day/Night tokens.)
+   ============================================================================ */
+
+.prose-fibre {
+  font-family: var(--font-body);
+  font-size: 1.03125rem;
+  line-height: 1.75;
+  color: hsl(var(--card-foreground));
+  word-wrap: break-word;
+}
+
+.prose-fibre > :first-child {
+  margin-top: 0;
+}
+
+.prose-fibre > :last-child {
+  margin-bottom: 0;
+}
+
+.prose-fibre h1,
+.prose-fibre h2,
+.prose-fibre h3,
+.prose-fibre h4,
+.prose-fibre .prose-h1,
+.prose-fibre .prose-h2,
+.prose-fibre .prose-h3,
+.prose-fibre .prose-h4 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: var(--heading-tracking);
+  line-height: var(--heading-leading);
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+
+.prose-fibre h1,
+.prose-fibre .prose-h1 {
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+}
+
+.prose-fibre h2,
+.prose-fibre .prose-h2 {
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  margin-top: 2rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid hsla(var(--border) / 0.4);
+}
+
+.prose-fibre h3,
+.prose-fibre .prose-h3 {
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  margin-top: 1.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.prose-fibre h4,
+.prose-fibre .prose-h4 {
+  font-size: 1.1rem;
+  margin-top: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.prose-fibre p {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: hsl(var(--card-foreground));
+}
+
+.prose-fibre strong {
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.prose-fibre em {
+  font-style: italic;
+}
+
+.prose-fibre a {
+  color: hsl(var(--primary));
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: hsla(var(--primary) / 0.45);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.prose-fibre a:hover {
+  text-decoration-color: hsl(var(--primary));
+}
+
+.prose-fibre ul {
+  margin: 1.25rem 0;
+  padding-left: 1.5rem;
+  list-style-type: disc;
+}
+
+.prose-fibre ol {
+  margin: 1.25rem 0;
+  padding-left: 1.5rem;
+  list-style-type: decimal;
+}
+
+.prose-fibre li {
+  margin: 0.45rem 0;
+  line-height: 1.7;
+}
+
+.prose-fibre li::marker {
+  color: hsl(var(--primary));
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.prose-fibre hr {
+  margin: 2.25rem 0;
+  border: 0;
+  border-top: 1px solid hsla(var(--border) / 0.55);
+}
+
+.prose-fibre blockquote:not([data-callout]) {
+  margin: 1.75rem 0;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius);
+  background-color: hsla(var(--muted) / 0.65);
+  border: 1px solid hsla(var(--border) / 0.6);
+  box-shadow: inset 0 1px 0 0 var(--glass-inset-top);
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  font-size: 1.18rem;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+}
+
+.prose-fibre blockquote:not([data-callout]) p {
+  margin: 0.35rem 0;
+}
+
+.prose-fibre :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.14rem 0.42rem;
+  border-radius: 0.45rem;
+  background-color: hsla(var(--secondary) / 0.55);
+  color: hsl(var(--foreground));
+  border: 1px solid hsla(var(--border) / 0.45);
+}
+
+.prose-fibre pre {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background-color: #21162e;
+  color: #f5e5ec;
+  border: 1px solid rgba(232, 180, 200, 0.25);
+  box-shadow:
+    inset 0 1px 0 0 rgba(232, 180, 200, 0.16),
+    0 12px 28px -12px rgba(0, 0, 0, 0.4);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.prose-fibre table {
+  width: 100%;
+  margin: 1.75rem 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid hsla(var(--border) / 0.65);
+  background-color: hsla(var(--card) / 0.72);
+  font-size: 0.9375rem;
+}
+
+.prose-fibre th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  background-color: hsla(var(--secondary) / 0.7);
+  color: hsl(var(--foreground));
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid hsla(var(--border) / 0.6);
+}
+
+.prose-fibre td {
+  padding: 0.72rem 1rem;
+  border-bottom: 1px solid hsla(var(--border) / 0.35);
+  color: hsl(var(--card-foreground));
+}
+
+.prose-fibre tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose-fibre .katex-display {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  background-color: hsla(var(--muted) / 0.55);
+  border: 1px solid hsla(var(--border) / 0.45);
+  overflow-x: auto;
+}
+
+/* Editorial Drop Cap option */
 .editorial-drop-cap::first-letter {
-  font-family: "Epilogue", ui-sans-serif, system-ui, sans-serif;
-  font-weight: 800;
-  font-size: 3.25rem;
-  line-height: 0.85;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  font-size: 3.1rem;
+  line-height: 0.9;
   float: left;
   margin-right: 0.75rem;
   margin-top: 0.2rem;
-  color: #2d1f3d;
+  color: hsl(var(--primary));
+}
+
+/* ============================================================================
+   SECTION 4: INTERACTIVE WEAVING DRAFT VIEWER STYLES
+   ============================================================================ */
+
+.draft-cell-thread {
+  background-color: hsl(var(--thread-fill));
+}
+
+.draft-cell-tieup {
+  background-color: hsl(var(--tieup-fill));
+  color: hsl(var(--tieup-text));
+}
+
+.draft-cell-treadling {
+  background-color: hsl(var(--treadling-fill));
 }

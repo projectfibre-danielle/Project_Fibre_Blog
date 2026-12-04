@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { MessageSquare } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { FolderCard } from './FolderCard';
 
 export const GISCUS_CONFIG = {
-  repo: 'projectfibre-danielle/Project_Fibre',
+  repo: 'projectfibre-danielle/Project_Fibre_Blog',
   repoId: 'R_kgDOV68Dew',
   category: 'General',
   categoryId: 'DIC_kwDOV68De84DL-Gv',
@@ -18,6 +20,8 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
   title,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const { isNight } = useTheme();
+  const giscusTheme = isNight ? 'transparent_dark' : 'light';
 
   const isConfigured =
     Boolean(GISCUS_CONFIG.repoId.trim()) &&
@@ -49,7 +53,7 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
     script.setAttribute('data-reactions-enabled', '1');
     script.setAttribute('data-emit-metadata', '0');
     script.setAttribute('data-input-position', 'top');
-    script.setAttribute('data-theme', 'preferred_color_scheme');
+    script.setAttribute('data-theme', giscusTheme);
     script.setAttribute('data-lang', 'en');
 
     container.appendChild(script);
@@ -59,28 +63,40 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
     };
   }, [discussionTerm, isConfigured]);
 
+  useEffect(() => {
+    const iframe = containerRef.current?.querySelector<HTMLIFrameElement>(
+      'iframe.giscus-frame'
+    );
+    iframe?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: giscusTheme } } },
+      'https://giscus.app'
+    );
+  }, [giscusTheme]);
+
   return (
     <section
       aria-label="Reader comments"
       className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 mt-16"
     >
-      <div className="rounded-[2rem] bg-white border border-[#e8b4c8]/70 p-6 sm:p-10 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-[#e8b4c8]/50">
+      <FolderCard tabLabel="GitHub Discussions" bodyClassName="p-6 sm:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-border/50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#e8b4c8]/35 border border-[#e8b4c8] flex items-center justify-center text-[#2d1f3d]">
+            <div className="w-10 h-10 rounded-full bg-secondary/75 border border-border/60 flex items-center justify-center text-foreground">
               <MessageSquare size={18} />
             </div>
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#2d1f3d]">
+              <h2 className="font-heading text-xl sm:text-2xl text-foreground">
                 Reader Comments
               </h2>
-              <p className="text-xs text-[#4f4448]">
-                Discussion thread for <span className="font-medium text-[#2d1f3d]">{title}</span> via GitHub Discussions
+              <p className="text-xs text-muted-foreground">
+                Discussion thread for{' '}
+                <span className="font-semibold text-foreground">{title}</span> via
+                GitHub Discussions
               </p>
             </div>
           </div>
 
-          <span className="font-spec text-xs font-semibold text-[#685879]">
+          <span className="font-mono text-xs font-medium text-muted-foreground">
             Thread: {discussionTerm}
           </span>
         </div>
@@ -88,25 +104,43 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
         {isConfigured ? (
           <div ref={containerRef} className="giscus min-h-[140px]" />
         ) : (
-          <div className="p-6 rounded-2xl bg-[#fdf9f3] border border-[#e8b4c8]/60 space-y-3">
-            <div className="font-spec text-xs font-bold text-[#2d1f3d] uppercase tracking-wide">
+          <div className="p-6 rounded-2xl bg-muted/60 border border-border/60 space-y-3">
+            <div className="font-mono text-xs font-bold text-foreground uppercase tracking-wide">
               Giscus Setup Needed
             </div>
-            <p className="text-sm text-[#4f4448] leading-relaxed">
-              Connect comments to your <strong className="text-[#2d1f3d]">Project_Fibre</strong> GitHub Discussions by adding your <code className="font-spec text-xs px-1.5 py-0.5 rounded bg-[#e8b4c8]/30 text-[#2d1f3d]">repo</code>, <code className="font-spec text-xs px-1.5 py-0.5 rounded bg-[#e8b4c8]/30 text-[#2d1f3d]">repoId</code>, and <code className="font-spec text-xs px-1.5 py-0.5 rounded bg-[#e8b4c8]/30 text-[#2d1f3d]">categoryId</code> from{' '}
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Connect comments to your{' '}
+              <strong className="text-foreground">Project_Fibre_Blog</strong>{' '}
+              GitHub Discussions by adding your{' '}
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary/60 text-foreground">
+                repo
+              </code>
+              ,{' '}
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary/60 text-foreground">
+                repoId
+              </code>
+              , and{' '}
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary/60 text-foreground">
+                categoryId
+              </code>{' '}
+              from{' '}
               <a
                 href="https://giscus.app"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#2d1f3d] underline decoration-[#e8b4c8] decoration-2 underline-offset-4 hover:text-[#7c5264]"
+                className="font-semibold text-primary underline decoration-primary/50 decoration-2 underline-offset-4"
               >
                 giscus.app
               </a>{' '}
-              into <code className="font-spec text-xs px-1.5 py-0.5 rounded bg-[#f1ede7] text-[#2d1f3d]">src/components/GiscusComments.tsx</code>.
+              into{' '}
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary/60 text-foreground">
+                src/components/GiscusComments.tsx
+              </code>
+              .
             </p>
           </div>
         )}
-      </div>
+      </FolderCard>
     </section>
   );
 };

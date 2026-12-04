@@ -7,6 +7,7 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
 import { AlertOctagon, AlertTriangle, Info, Lightbulb } from 'lucide-react';
 import 'katex/dist/katex.min.css';
+import { InteractiveWeavingDraft } from './InteractiveWeavingDraft';
 
 interface MarkdownRendererProps {
   content: string;
@@ -15,6 +16,42 @@ interface MarkdownRendererProps {
 type CalloutType = 'note' | 'tip' | 'warning' | 'caution' | 'important';
 
 const CALLOUT_REGEX = /^\[!(NOTE|TIP|WARNING|CAUTION|IMPORTANT)\](?:[ \t]*\r?\n|[ \t]+)?/i;
+const INTERACTIVE_DRAFT_TAG_REGEX =
+  /^(?:\[\[\s*(?:interactive-draft|weaving-draft)\s*\]\]|\{\{\s*(?:interactive-draft|weaving-draft)\s*\}\}|::\s*(?:interactive-draft|weaving-draft)\s*::)$/i;
+
+function remarkInteractiveDraft() {
+  return (tree: any) => {
+    const visit = (node: any) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node.children)) {
+        for (let i = 0; i < node.children.length; i++) {
+          const child = node.children[i];
+          if (
+            child?.type === 'paragraph' &&
+            Array.isArray(child.children) &&
+            child.children.length === 1 &&
+            child.children[0]?.type === 'text' &&
+            typeof child.children[0].value === 'string' &&
+            INTERACTIVE_DRAFT_TAG_REGEX.test(child.children[0].value.trim())
+          ) {
+            node.children[i] = {
+              type: 'interactiveDraftNode',
+              data: {
+                hName: 'interactive-draft',
+                hProperties: {
+                  'data-draft': 'featured',
+                },
+              },
+            };
+          } else {
+            visit(child);
+          }
+        }
+      }
+    };
+    visit(tree);
+  };
+}
 
 function remarkCallouts() {
   return (tree: any) => {
@@ -32,9 +69,7 @@ function remarkCallouts() {
               if (firstText.value === '') {
                 firstChild.children.shift();
               }
-              if (
-                firstChild.children[0]?.type === 'break'
-              ) {
+              if (firstChild.children[0]?.type === 'break') {
                 firstChild.children.shift();
               }
               if (firstChild.children.length === 0) {
@@ -148,12 +183,27 @@ function isAllowedIframeSrc(src: unknown): src is string {
 
 const SANITIZE_SCHEMA = {
   ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames || []), 'iframe', 'div', 'span'],
+  tagNames: [
+    ...(defaultSchema.tagNames || []),
+    'iframe',
+    'div',
+    'span',
+    'interactive-draft',
+  ],
   attributes: {
     ...defaultSchema.attributes,
-    div: [...(defaultSchema.attributes?.div || []), 'style', 'className'],
+    div: [
+      ...(defaultSchema.attributes?.div || []),
+      'style',
+      'className',
+      'dataDraft',
+      'data-draft',
+      'dataWeavingDraft',
+      'data-weaving-draft',
+    ],
     span: [...(defaultSchema.attributes?.span || []), 'style', 'className'],
     p: [...(defaultSchema.attributes?.p || []), 'style'],
+    'interactive-draft': ['dataDraft', 'data-draft'],
     code: [
       ...(defaultSchema.attributes?.code || []),
       ['className', 'language-math', 'math-inline', 'math-display'],
@@ -191,32 +241,37 @@ const CALLOUT_STYLES: Record<
   }
 > = {
   note: {
-    container: 'bg-[#ead5fd]/45 border-[#d8b4e2] text-[#2d1f3d]',
-    titleColor: 'text-[#504060]',
+    container:
+      'bg-accent/70 border-border text-foreground dark:bg-accent/55 dark:border-border dark:text-foreground',
+    titleColor: 'text-primary',
     label: 'Note',
     Icon: Info,
   },
   important: {
-    container: 'bg-[#ead5fd]/55 border-[#d8b4e2] text-[#2d1f3d]',
-    titleColor: 'text-[#504060]',
+    container:
+      'bg-secondary/65 border-primary/35 text-foreground dark:bg-secondary/75 dark:border-primary/40 dark:text-foreground',
+    titleColor: 'text-primary',
     label: 'Important',
     Icon: Info,
   },
   tip: {
-    container: 'bg-[#d1fae5]/60 border-[#a7f3d0] text-[#1c1c18]',
-    titleColor: 'text-[#14532d]',
+    container:
+      'bg-emerald-500/12 border-emerald-600/35 text-foreground dark:bg-emerald-400/12 dark:border-emerald-400/35 dark:text-foreground',
+    titleColor: 'text-emerald-800 dark:text-emerald-300',
     label: 'Tip',
     Icon: Lightbulb,
   },
   warning: {
-    container: 'bg-[#fef3c7]/85 border-[#f59e0b]/40 text-[#2d1f3d]',
-    titleColor: 'text-[#78350f]',
+    container:
+      'bg-amber-500/15 border-amber-600/40 text-foreground dark:bg-amber-400/14 dark:border-amber-400/35 dark:text-foreground',
+    titleColor: 'text-amber-900 dark:text-amber-300',
     label: 'Warning',
     Icon: AlertTriangle,
   },
   caution: {
-    container: 'bg-[#ffdad6]/75 border-[#ba1a1a]/30 text-[#410002]',
-    titleColor: 'text-[#93000a]',
+    container:
+      'bg-rose-500/15 border-rose-600/40 text-foreground dark:bg-rose-400/15 dark:border-rose-400/40 dark:text-foreground',
+    titleColor: 'text-rose-900 dark:text-rose-300',
     label: 'Caution',
     Icon: AlertOctagon,
   },
@@ -226,9 +281,9 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
   const safeContent = typeof content === 'string' ? content : '';
 
   return (
-    <div className="project-fibre-prose space-y-4 text-[16px] sm:text-[17px] leading-[1.75] text-[#1c1c18]">
+    <div className="prose-fibre">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkCallouts]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkInteractiveDraft, remarkCallouts]}
         rehypePlugins={[
           rehypeRaw,
           [rehypeSanitize, SANITIZE_SCHEMA],
@@ -236,67 +291,40 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
           rehypeKatex,
         ]}
         components={{
+          // Interactive weaving draft embed via [[interactive-draft]] or <interactive-draft />
+          ...({
+            'interactive-draft': () => <InteractiveWeavingDraft />,
+          } as Record<string, React.ComponentType<any>>),
+          div: ({ children, ...props }) => {
+            const record = props as Record<string, unknown>;
+            if (
+              record['data-draft'] !== undefined ||
+              record['data-weaving-draft'] !== undefined
+            ) {
+              return <InteractiveWeavingDraft />;
+            }
+            return <div {...props}>{children}</div>;
+          },
           h1: ({ children, ...props }) => (
-            <h2
-              {...props}
-              className="font-display text-3xl sm:text-4xl font-extrabold text-[#2d1f3d] mt-8 mb-4 tracking-tight leading-tight"
-            >
+            <h1 {...props} className="prose-h1">
               {children}
-            </h2>
+            </h1>
           ),
           h2: ({ children, ...props }) => (
-            <h2
-              {...props}
-              className="font-display text-2xl sm:text-[28px] font-bold text-[#2d1f3d] mt-8 mb-3 tracking-tight leading-snug"
-            >
+            <h2 {...props} className="prose-h2">
               {children}
             </h2>
           ),
           h3: ({ children, ...props }) => (
-            <h3
-              {...props}
-              className="font-display text-xl sm:text-2xl font-semibold text-[#2d1f3d] mt-7 mb-2.5 tracking-tight"
-            >
+            <h3 {...props} className="prose-h3">
               {children}
             </h3>
           ),
-          p: ({ children, ...props }) => (
-            <p {...props} className="my-4 leading-[1.75]">
+          h4: ({ children, ...props }) => (
+            <h4 {...props} className="prose-h4">
               {children}
-            </p>
+            </h4>
           ),
-          strong: ({ children, ...props }) => (
-            <strong {...props} className="font-bold">
-              {children}
-            </strong>
-          ),
-          em: ({ children, ...props }) => (
-            <em {...props} className="italic">
-              {children}
-            </em>
-          ),
-          ul: ({ children, ...props }) => (
-            <ul
-              {...props}
-              className="my-5 space-y-2 pl-6 list-disc marker:text-[#7c5264]"
-            >
-              {children}
-            </ul>
-          ),
-          ol: ({ children, ...props }) => (
-            <ol
-              {...props}
-              className="my-5 space-y-2 pl-6 list-decimal marker:font-spec marker:font-semibold marker:text-[#7c5264]"
-            >
-              {children}
-            </ol>
-          ),
-          li: ({ children, ...props }) => (
-            <li {...props} className="leading-relaxed">
-              {children}
-            </li>
-          ),
-          hr: () => <hr className="my-8 border-0 border-t border-[#e8b4c8]/75" />,
           a: ({ href, children, ...props }) => {
             const safeHref =
               typeof href === 'string' &&
@@ -310,7 +338,6 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                 href={safeHref}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
-                className="text-[#7c5264] font-medium underline decoration-[#e8b4c8] decoration-2 underline-offset-4 hover:text-[#2d1f3d] transition-colors"
               >
                 {children}
               </a>
@@ -327,7 +354,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                   src={src}
                   alt={typeof alt === 'string' ? alt : 'Article illustration'}
                   referrerPolicy="no-referrer"
-                  className="max-w-full h-auto rounded-2xl border border-[#e8b4c8]/60 shadow-xs"
+                  className="max-w-full h-auto rounded-2xl border border-border/60 shadow-sm"
                 />
               </span>
             );
@@ -341,7 +368,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                 ? Number(height) || 400
                 : 400;
             return (
-              <div className="my-6 overflow-hidden rounded-2xl border border-[#e8b4c8]/70 bg-[#2d1f3d] shadow-sm">
+              <div className="my-6 overflow-hidden rounded-2xl border border-border/70 bg-[#2d1f3d] shadow-md">
                 <iframe
                   src={src}
                   title={typeof title === 'string' && title ? title : 'Embedded video'}
@@ -362,10 +389,11 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
               return (
                 <div
                   role="note"
-                  className={`my-6 p-5 sm:p-6 rounded-2xl border ${style.container}`}
+                  data-callout={rawCallout}
+                  className={`my-6 p-5 sm:p-6 rounded-2xl border backdrop-blur-sm ${style.container}`}
                 >
                   <div
-                    className={`flex items-center gap-2 font-spec text-xs font-bold uppercase tracking-wider mb-2 ${style.titleColor}`}
+                    className={`flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider mb-2 ${style.titleColor}`}
                   >
                     <Icon size={15} />
                     <span>{style.label}</span>
@@ -377,38 +405,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
               );
             }
 
-            return (
-              <blockquote className="my-7 py-5 px-6 rounded-2xl bg-[#f7f3ed] border border-[#e8b4c8]/65 font-display text-xl italic font-semibold text-[#2d1f3d] leading-snug [&>p]:my-1">
-                {children}
-              </blockquote>
-            );
+            return <blockquote {...props}>{children}</blockquote>;
           },
-          code: ({ className, children, ...props }) => {
-            const isBlock = Boolean(className && className.includes('language-'));
-            if (isBlock) {
-              return (
-                <code {...props} className={className}>
-                  {children}
-                </code>
-              );
-            }
-            return (
-              <code
-                {...props}
-                className="font-spec text-[0.875em] px-1.5 py-0.5 rounded bg-[#f1ede7] text-[#7c5264] border border-[#e8b4c8]/50"
-              >
-                {children}
-              </code>
-            );
-          },
-          pre: ({ children, ...props }) => (
-            <pre
-              {...props}
-              className="my-6 p-5 rounded-2xl bg-[#2d1f3d] text-[#fdf9f3] text-sm font-mono overflow-x-auto leading-relaxed"
-            >
+          code: ({ className, children, ...props }) => (
+            <code {...props} className={className}>
               {children}
-            </pre>
+            </code>
           ),
+          pre: ({ children, ...props }) => <pre {...props}>{children}</pre>,
         }}
       >
         {safeContent}

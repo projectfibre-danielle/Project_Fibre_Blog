@@ -11,6 +11,7 @@ import {
   Layers,
   Search,
 } from 'lucide-react';
+import { FolderCard } from './components/FolderCard';
 import { Header, NavDestination } from './components/Header';
 import { PostReader } from './components/PostReader';
 import { ResilientImage } from './components/ResilientImage';
@@ -236,10 +237,15 @@ export default function App() {
     return extras;
   }, [allPosts]);
 
-  const filterTabs: FilterTab[] = ['All', ...CRAFT_CATEGORIES, ...extraCategories, 'Saved'];
+  const filterTabs: FilterTab[] = [
+    'All',
+    ...CRAFT_CATEGORIES,
+    ...extraCategories,
+    'Saved',
+  ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fdf9f3] text-[#1c1c18]">
+    <div className="min-h-screen flex flex-col bg-transparent text-foreground font-body">
       <Header activeNav={activeNav} onNavigate={handleNavigate} />
 
       <main className="flex-1">
@@ -256,19 +262,13 @@ export default function App() {
           />
         ) : (
           <>
-            {/* Tier 1: Hero on Knitted Dot Mesh Canvas */}
-            <section className="knitted-dot-mesh border-b border-[#e8b4c8]/60 relative overflow-hidden">
-              {/* Soft Blossom Rose radial halo */}
-              <div
-                className="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[#e8b4c8]/25 blur-3xl"
-                aria-hidden="true"
-              />
-
+            {/* Tier 1: Hero on Glossy Knitted Dot Mesh Canvas */}
+            <section className="knitted-dot-mesh border-b border-border/50 relative overflow-hidden">
               <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-12 sm:py-16 lg:py-20">
                 {leadPost ? (
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
                     <div className="lg:col-span-7 flex flex-col justify-center">
-                      <div className="flex items-center gap-2.5 text-xs font-spec tracking-wider text-[#2d1f3d]/75 mb-4">
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono tracking-wider text-muted-foreground mb-4">
                         <span>Lead Post</span>
                         <span aria-hidden="true">·</span>
                         <span>{leadPost.category}</span>
@@ -280,11 +280,11 @@ export default function App() {
                         </span>
                       </div>
 
-                      <h1 className="font-display text-[38px] sm:text-[48px] lg:text-[56px] font-extrabold text-[#2d1f3d] leading-[1.1] tracking-[-0.03em] text-balance">
+                      <h1 className="font-heading text-[36px] sm:text-[46px] lg:text-[54px] text-foreground">
                         {leadPost.title}
                       </h1>
 
-                      <p className="mt-5 text-base sm:text-lg text-[#4f4448] leading-relaxed max-w-[54ch]">
+                      <p className="mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[54ch]">
                         {leadPost.excerpt}
                       </p>
 
@@ -292,7 +292,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => openPost(leadPost.slug)}
-                          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#e8b4c8] text-[#2d1f3d] text-sm font-semibold hover:bg-[#dfa2bb] active:scale-[0.98] transition-all shadow-sm whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2d1f3d]"
+                          className="inline-flex items-center gap-2 px-6 py-3 rounded-full glossy-primary text-sm font-semibold active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring"
                         >
                           <span>Read Post</span>
                           <ArrowRight size={16} />
@@ -301,10 +301,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => toggleSave(leadPost.id)}
-                          className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d1f3d] ${
+                          className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             savedIds.includes(leadPost.id)
-                              ? 'bg-[#2d1f3d] border-[#2d1f3d] text-[#e8b4c8]'
-                              : 'bg-white border-[#e8b4c8] text-[#2d1f3d] hover:bg-[#e8b4c8]/20'
+                              ? 'glossy-primary ring-2 ring-primary/35'
+                              : 'glossy-secondary'
                           }`}
                         >
                           <Bookmark
@@ -320,15 +320,18 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5 flex flex-col justify-between p-7 sm:p-8 rounded-[2rem] bg-[#2d1f3d] text-[#fdf9f3] shadow-md">
-                      <div>
-                        <div className="font-spec text-xs font-semibold text-[#e8b4c8] mb-3">
-                          {(Array.isArray(leadPost.specs) ? leadPost.specs : []).length > 0
-                            ? 'Loom & Gauge Specs'
-                            : 'Post Details'}
-                        </div>
+                    <FolderCard
+                      className="lg:col-span-5"
+                      tabLabel={
+                        (Array.isArray(leadPost.specs) ? leadPost.specs : []).length > 0
+                          ? 'Loom & Gauge Specs'
+                          : 'Post Dossier'
+                      }
+                      bodyClassName="p-7 sm:p-8 flex flex-col justify-between"
+                    >
+                      <div className="folder-crease pt-3 -mt-2">
                         {(Array.isArray(leadPost.specs) ? leadPost.specs : []).length > 0 ? (
-                          <dl className="divide-y divide-white/10">
+                          <dl className="divide-y divide-border/45">
                             {(Array.isArray(leadPost.specs) ? leadPost.specs : [])
                               .slice(0, 4)
                               .map((spec) => (
@@ -336,17 +339,17 @@ export default function App() {
                                   key={spec.label}
                                   className="py-2.5 flex items-baseline justify-between gap-4"
                                 >
-                                  <dt className="font-spec text-xs text-[#e8b4c8]/85">
+                                  <dt className="font-mono text-xs text-muted-foreground">
                                     {spec.label}
                                   </dt>
-                                  <dd className="font-spec text-sm font-semibold text-[#fdf9f3] tabular-nums">
+                                  <dd className="font-mono text-sm font-semibold text-foreground tabular-nums">
                                     {spec.value}
                                   </dd>
                                 </div>
                               ))}
                           </dl>
                         ) : (
-                          <p className="text-sm text-[#fdf9f3]/80 leading-relaxed">
+                          <p className="text-sm text-muted-foreground leading-relaxed">
                             {(Array.isArray(leadPost.tags) ? leadPost.tags : []).length > 0
                               ? (leadPost.tags || []).slice(0, 6).join(' · ')
                               : `${leadPost.category} · ${leadPost.readTimeMinutes} min read`}
@@ -354,39 +357,39 @@ export default function App() {
                         )}
                       </div>
 
-                      <div className="mt-6 pt-5 border-t border-white/15 flex items-center gap-3">
+                      <div className="mt-6 pt-5 border-t border-border/45 flex items-center gap-3">
                         <div
-                          className="w-10 h-10 rounded-full bg-[#e8b4c8] flex items-center justify-center font-display text-sm font-bold text-[#2d1f3d]"
+                          className="w-10 h-10 rounded-full glossy-primary flex items-center justify-center font-heading text-sm"
                           aria-hidden="true"
                         >
                           {(leadPost.author?.name || 'D').charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <div className="text-sm font-semibold text-[#fdf9f3]">
+                          <div className="text-sm font-semibold text-foreground">
                             {leadPost.author?.name || DEFAULT_AUTHOR.name}
                           </div>
-                          <div className="text-xs text-[#fdf9f3]/75">
+                          <div className="text-xs text-muted-foreground">
                             {leadPost.author?.role || DEFAULT_AUTHOR.role}
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </FolderCard>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
                     {/* Empty Blog Editorial Welcome Split */}
                     <div className="lg:col-span-7 flex flex-col justify-center">
-                      <div className="flex items-center gap-2.5 text-xs font-spec tracking-wider text-[#2d1f3d]/80 mb-4">
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono tracking-wider text-muted-foreground mb-4">
                         <span>Founded by Danielle</span>
                         <span aria-hidden="true">·</span>
                         <span>Weaving, Spinning, Knitting, Crochet &amp; Stitch</span>
                       </div>
 
-                      <h1 className="font-display text-[38px] sm:text-[48px] lg:text-[56px] font-extrabold text-[#2d1f3d] leading-[1.1] tracking-[-0.03em] text-balance">
+                      <h1 className="font-heading text-[38px] sm:text-[48px] lg:text-[56px] text-foreground">
                         Project Fibre
                       </h1>
 
-                      <p className="mt-5 text-base sm:text-lg text-[#4f4448] leading-relaxed max-w-[56ch]">
+                      <p className="mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[56ch]">
                         {SITE_DESCRIPTION}
                       </p>
 
@@ -397,7 +400,7 @@ export default function App() {
                             e.preventDefault();
                             openResources();
                           }}
-                          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#e8b4c8] text-[#2d1f3d] text-sm font-semibold hover:bg-[#dfa2bb] active:scale-[0.98] transition-all shadow-sm whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2d1f3d]"
+                          className="inline-flex items-center gap-2 px-6 py-3 rounded-full glossy-primary text-sm font-semibold active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring"
                         >
                           <Layers size={16} />
                           <span>Explore App Resources</span>
@@ -410,7 +413,7 @@ export default function App() {
                               behavior: 'smooth',
                             })
                           }
-                          className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-[#2d1f3d] text-[#fdf9f3] hover:bg-[#3d2b52] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2d1f3d]"
+                          className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold glossy-secondary whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring"
                         >
                           <span>Browse by Craft</span>
                           <ArrowRight size={15} />
@@ -418,39 +421,39 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Right Column: Featured Companion App Card in #2d1f3d & #e8b4c8 */}
-                    <div className="lg:col-span-5 flex flex-col justify-between p-7 sm:p-8 rounded-[2rem] bg-[#2d1f3d] text-[#fdf9f3] shadow-md">
-                      <div className="space-y-4">
-                        <div className="font-spec text-xs font-semibold text-[#e8b4c8]">
-                          Featured Studio Tool
-                        </div>
-
-                        <div className="font-display text-2xl sm:text-3xl font-bold text-[#fdf9f3] tracking-tight">
+                    {/* Right Column: Featured Companion App Manila Folder */}
+                    <FolderCard
+                      className="lg:col-span-5"
+                      tabLabel="Featured Studio Tool"
+                      bodyClassName="p-7 sm:p-8 flex flex-col justify-between"
+                    >
+                      <div className="space-y-3 folder-crease pt-3 -mt-2">
+                        <div className="font-heading text-2xl sm:text-3xl text-foreground">
                           <a
                             href="https://projectfibreweave.base44.app"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="hover:text-[#e8b4c8] transition-colors underline decoration-[#e8b4c8] decoration-2 underline-offset-4"
+                            className="hover:text-primary transition-colors underline decoration-[#e8b4c8] decoration-2 underline-offset-4"
                           >
                             Project Fibre: Weave
                           </a>
                         </div>
 
-                        <h2 className="font-display text-base sm:text-lg font-semibold text-[#e8b4c8] tracking-tight -mt-2">
+                        <h2 className="font-heading text-base sm:text-lg text-muted-foreground">
                           A weaving draft making application
                         </h2>
 
-                        <p className="text-sm sm:text-base text-[#fdf9f3]/85 leading-relaxed">
+                        <p className="text-sm sm:text-base text-card-foreground/90 leading-relaxed pt-1">
                           A web based browser application for making weaving drafts for multishaft looms. Project Fibre: Weave does have options for ombre and marled yarn. Make your own drafts today, save it as a png image or as an editable .wif file, or save it to your own account to store it on the cloud.
                         </p>
                       </div>
 
-                      <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                      <div className="mt-6 pt-5 border-t border-border/45 flex flex-wrap items-center justify-between gap-3">
                         <a
                           href="https://projectfibreweave.base44.app"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#e8b4c8] text-[#2d1f3d] text-xs font-semibold hover:bg-[#dfa2bb] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full glossy-primary text-xs font-semibold"
                         >
                           <span>Try Project Fibre: Weave today</span>
                           <ArrowUpRight size={14} />
@@ -462,61 +465,67 @@ export default function App() {
                             e.preventDefault();
                             openResources();
                           }}
-                          className="text-xs font-spec font-semibold text-[#e8b4c8] hover:text-white transition-colors"
+                          className="text-xs font-mono font-semibold text-primary hover:underline"
                         >
                           All Resources →
                         </a>
                       </div>
-                    </div>
+                    </FolderCard>
                   </div>
                 )}
 
-                {/* Full-Width 4-Column Studio Overview Strip */}
-                <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 p-5 sm:p-6 rounded-3xl bg-white border border-[#e8b4c8]/70 shadow-xs">
-                  <div className="px-2">
-                    <div className="font-spec text-xs font-semibold text-[#685879]">
-                      Published Posts
+                {/* Full-Width 4-Column Studio Overview Manila Folder */}
+                <FolderCard
+                  className="mt-10"
+                  tabLabel="Studio Index"
+                  bodyClassName="p-5 sm:p-6"
+                >
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <div className="px-2">
+                      <div className="font-mono text-xs font-semibold text-muted-foreground">
+                        Published Posts
+                      </div>
+                      <div className="mt-1 font-heading text-2xl text-foreground tabular-nums">
+                        {allPosts.length} {allPosts.length === 1 ? 'Post' : 'Posts'}
+                      </div>
                     </div>
-                    <div className="mt-1 font-display text-2xl font-bold text-[#2d1f3d] tabular-nums">
-                      {allPosts.length} {allPosts.length === 1 ? 'Post' : 'Posts'}
-                    </div>
-                  </div>
 
-                  <div className="px-2">
-                    <div className="font-spec text-xs font-semibold text-[#685879]">
-                      Craft Disciplines
+                    <div className="px-2">
+                      <div className="font-mono text-xs font-semibold text-muted-foreground">
+                        Craft Disciplines
+                      </div>
+                      <div className="mt-1 font-heading text-2xl text-foreground tabular-nums">
+                        {CRAFT_CATEGORIES.length} Types
+                      </div>
                     </div>
-                    <div className="mt-1 font-display text-2xl font-bold text-[#2d1f3d] tabular-nums">
-                      {CRAFT_CATEGORIES.length} Types
-                    </div>
-                  </div>
 
-                  <div className="px-2">
-                    <div className="font-spec text-xs font-semibold text-[#685879]">
-                      Saved Reading List
+                    <div className="px-2">
+                      <div className="font-mono text-xs font-semibold text-muted-foreground">
+                        Saved Reading List
+                      </div>
+                      <div className="mt-1 font-heading text-2xl text-foreground tabular-nums">
+                        {savedIds.length} Saved
+                      </div>
                     </div>
-                    <div className="mt-1 font-display text-2xl font-bold text-[#2d1f3d] tabular-nums">
-                      {savedIds.length} Saved
-                    </div>
-                  </div>
 
-                  <div className="px-2">
-                    <div className="font-spec text-xs font-semibold text-[#685879]">
-                      App Resources
+                    <div className="px-2">
+                      <div className="font-mono text-xs font-semibold text-muted-foreground">
+                        App Resources
+                      </div>
+                      <a
+                        href="#/resources"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          openResources();
+                        }}
+                        className="mt-1 inline-flex items-center gap-1.5 font-heading text-lg sm:text-xl text-foreground underline decoration-primary/60 decoration-2 underline-offset-4 hover:text-primary transition-colors"
+                      >
+                        <Layers size={18} />
+                        <span>Project Fibre: Weave</span>
+                      </a>
                     </div>
-                    <a
-                      href="#/resources"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openResources();
-                      }}
-                      className="mt-1 inline-flex items-center gap-1.5 font-display text-lg sm:text-xl font-bold text-[#2d1f3d] underline decoration-[#e8b4c8] decoration-2 underline-offset-4 hover:text-[#7c5264] transition-colors"
-                    >
-                      <Layers size={18} className="text-[#2d1f3d]" />
-                      <span>Project Fibre: Weave</span>
-                    </a>
                   </div>
-                </div>
+                </FolderCard>
               </div>
             </section>
 
@@ -525,10 +534,10 @@ export default function App() {
               <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-14 sm:py-16">
                 <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                   <div>
-                    <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#2d1f3d] tracking-tight">
+                    <h2 className="font-heading text-2xl sm:text-4xl text-foreground">
                       Recent Blog Posts
                     </h2>
-                    <p className="mt-2 text-sm sm:text-base text-[#4f4448]">
+                    <p className="mt-2 text-sm sm:text-base text-muted-foreground">
                       Pattern notebooks, yarn studies, and textile guides from the studio bench.
                     </p>
                   </div>
@@ -538,7 +547,7 @@ export default function App() {
                     onClick={() =>
                       archiveSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
                     }
-                    className="text-sm font-semibold text-[#2d1f3d] underline decoration-[#e8b4c8] decoration-2 underline-offset-4 hover:text-[#7c5264] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                    className="text-sm font-semibold text-foreground underline decoration-primary/60 decoration-2 underline-offset-4 hover:text-primary inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Browse All Posts</span>
                     <ArrowRight size={15} />
@@ -549,15 +558,18 @@ export default function App() {
                   {featuredPosts.map((post) => {
                     const isSaved = savedIds.includes(post.id);
                     return (
-                      <article
+                      <FolderCard
                         key={post.id}
-                        className="marshmallow-card rounded-3xl overflow-hidden flex flex-col"
+                        as="article"
+                        interactive
+                        tabLabel={`${post.category} · ${post.publishedAt}`}
+                        bodyClassName="flex flex-col overflow-hidden"
                       >
                         {post.coverImage && (
                           <button
                             type="button"
                             onClick={() => openPost(post.slug)}
-                            className="block w-full aspect-[4/3] overflow-hidden bg-[#f7f3ed] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d1f3d]"
+                            className="block w-full aspect-[4/3] overflow-hidden bg-muted text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <ResilientImage
                               src={post.coverImage}
@@ -568,32 +580,30 @@ export default function App() {
                         )}
 
                         <div className="p-6 flex-1 flex flex-col">
-                          <div className="flex items-center gap-2 text-xs font-spec text-[#685879] mb-2.5">
-                            <span>{post.category}</span>
-                            <span aria-hidden="true">·</span>
+                          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-2.5">
                             <time dateTime={post.isoDate}>{post.publishedAt}</time>
                             <span aria-hidden="true">·</span>
                             <span className="tabular-nums">
-                              {post.readTimeMinutes} min
+                              {post.readTimeMinutes} min read
                             </span>
                           </div>
 
-                          <h3 className="font-display text-xl font-bold text-[#2d1f3d] leading-snug">
+                          <h3 className="font-heading text-xl text-foreground">
                             <button
                               type="button"
                               onClick={() => openPost(post.slug)}
-                              className="text-left hover:text-[#7c5264] transition-colors focus-visible:outline-none focus-visible:underline"
+                              className="text-left hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
                             >
                               {post.title}
                             </button>
                           </h3>
 
-                          <p className="mt-2.5 text-sm text-[#4f4448] leading-relaxed line-clamp-3 flex-1">
+                          <p className="mt-2.5 text-sm text-muted-foreground leading-relaxed line-clamp-3 flex-1">
                             {post.excerpt}
                           </p>
 
-                          <div className="mt-5 pt-4 border-t border-[#e8b4c8]/40 flex items-center justify-between gap-3">
-                            <span className="font-spec text-xs font-semibold text-[#685879] tabular-nums truncate">
+                          <div className="mt-5 pt-4 border-t border-border/45 flex items-center justify-between gap-3">
+                            <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums truncate">
                               {Array.isArray(post.specs) && post.specs[0]
                                 ? `${post.specs[0].label}: ${post.specs[0].value}`
                                 : Array.isArray(post.tags) && post.tags.length > 0
@@ -608,10 +618,10 @@ export default function App() {
                                 aria-label={
                                   isSaved ? 'Remove bookmark' : 'Bookmark post'
                                 }
-                                className={`w-8 h-8 rounded-full inline-flex items-center justify-center transition-colors ${
+                                className={`w-8 h-8 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer ${
                                   isSaved
-                                    ? 'bg-[#e8b4c8] text-[#2d1f3d]'
-                                    : 'text-[#2d1f3d]/70 hover:bg-[#e8b4c8]/25 hover:text-[#2d1f3d]'
+                                    ? 'glossy-primary'
+                                    : 'text-muted-foreground hover:bg-secondary/70 hover:text-foreground'
                                 }`}
                               >
                                 <Bookmark
@@ -623,7 +633,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => openPost(post.slug)}
-                                className="px-3.5 py-1.5 rounded-full bg-[#e8b4c8]/35 hover:bg-[#e8b4c8] text-xs font-semibold text-[#2d1f3d] inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+                                className="px-3.5 py-1.5 rounded-full glossy-secondary text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
                               >
                                 <span>Read</span>
                                 <ArrowRight size={13} />
@@ -631,26 +641,26 @@ export default function App() {
                             </div>
                           </div>
                         </div>
-                      </article>
+                      </FolderCard>
                     );
                   })}
                 </div>
               </section>
             )}
 
-            {/* Tier 3: Blog Posts by Type & Archive */}
+            {/* Tier 3: Blog Posts by Type & Archive Manila Folder */}
             <section
               ref={archiveSectionRef}
               id="blog-posts"
-              className="bg-[#f7f3ed] border-y border-[#e8b4c8]/55 py-14 sm:py-16"
+              className="border-y border-border/45 py-14 sm:py-16"
             >
               <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
                   <div>
-                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#2d1f3d] tracking-tight">
+                    <h2 className="font-heading text-2xl sm:text-3xl text-foreground">
                       Blog Posts by Type
                     </h2>
-                    <p className="mt-1.5 text-sm text-[#4f4448]">
+                    <p className="mt-1.5 text-sm text-muted-foreground">
                       Browse posts across weaving, handspinning, knitwear, crochet, cross stitch, embroidery, natural dye, and pattern notes.
                     </p>
                   </div>
@@ -659,7 +669,7 @@ export default function App() {
                   <div className="relative w-full lg:w-80">
                     <Search
                       size={16}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#2d1f3d]/60"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
                       aria-hidden="true"
                     />
                     <input
@@ -668,7 +678,7 @@ export default function App() {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search posts, fibres, or tools..."
                       aria-label="Search blog archive"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-[#e8b4c8]/80 text-sm text-[#2d1f3d] placeholder:text-[#817478] focus:outline-none focus:ring-2 focus:ring-[#2d1f3d]"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-full bg-card/90 border border-border/75 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   </div>
                 </div>
@@ -688,10 +698,8 @@ export default function App() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => openCategoryPosts(tab, false)}
-                        className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d1f3d] ${
-                          active
-                            ? 'bg-[#2d1f3d] text-[#e8b4c8] shadow-xs'
-                            : 'bg-white border border-[#e8b4c8]/60 text-[#2d1f3d] hover:bg-[#e8b4c8]/25'
+                        className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                          active ? 'glossy-primary' : 'glossy-secondary'
                         }`}
                       >
                         {tab === 'All'
@@ -704,14 +712,21 @@ export default function App() {
                   })}
                 </div>
 
-                {/* Archive List / Clean Empty State */}
-                <div className="rounded-3xl bg-white border border-[#e8b4c8]/60 divide-y divide-[#e8b4c8]/40 overflow-hidden">
+                {/* Archive List / Clean Empty State inside Manila Folder */}
+                <FolderCard
+                  tabLabel={
+                    filterTab === 'All'
+                      ? 'Project Archive · All Posts'
+                      : `Project Archive · ${filterTab}`
+                  }
+                  bodyClassName="divide-y divide-border/40 overflow-hidden"
+                >
                   {allPosts.length === 0 ? (
                     <div className="p-10 sm:p-14 text-center max-w-xl mx-auto">
-                      <h3 className="font-display text-2xl font-bold text-[#2d1f3d]">
+                      <h3 className="font-heading text-2xl text-foreground">
                         No blog posts published yet
                       </h3>
-                      <p className="mt-2.5 text-sm sm:text-base text-[#4f4448] leading-relaxed">
+                      <p className="mt-2.5 text-sm sm:text-base text-muted-foreground leading-relaxed">
                         New articles on weaving, spinning, knitting, crochet, cross stitch, and embroidery will appear here as Danielle publishes them.
                       </p>
                       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -721,7 +736,7 @@ export default function App() {
                             e.preventDefault();
                             openResources();
                           }}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#e8b4c8] text-[#2d1f3d] text-sm font-semibold hover:bg-[#dfa2bb] transition-colors"
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full glossy-primary text-sm font-semibold"
                         >
                           <Layers size={15} />
                           <span>Visit App Resources</span>
@@ -730,10 +745,10 @@ export default function App() {
                     </div>
                   ) : filteredArchivePosts.length === 0 ? (
                     <div className="p-10 text-center">
-                      <p className="font-display text-lg font-semibold text-[#2d1f3d]">
+                      <p className="font-heading text-lg text-foreground">
                         No posts in {filterTab === 'All' ? 'this search' : filterTab} yet
                       </p>
-                      <p className="mt-1 text-sm text-[#4f4448]">
+                      <p className="mt-1 text-sm text-muted-foreground">
                         Try clearing your filters or selecting another craft category.
                       </p>
                       <button
@@ -743,7 +758,7 @@ export default function App() {
                           setSearchQuery('');
                           window.location.hash = '#/';
                         }}
-                        className="mt-4 px-5 py-2 rounded-full bg-[#e8b4c8] text-[#2d1f3d] text-xs font-semibold hover:bg-[#dfa2bb] transition-colors"
+                        className="mt-4 px-5 py-2 rounded-full glossy-primary text-xs font-semibold cursor-pointer"
                       >
                         Show All Posts
                       </button>
@@ -754,10 +769,10 @@ export default function App() {
                       return (
                         <div
                           key={post.id}
-                          className="p-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#e8b4c8]/10 transition-colors"
+                          className="p-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-secondary/25 transition-colors"
                         >
                           <div className="max-w-2xl">
-                            <div className="flex items-center gap-2 text-xs font-spec text-[#685879] mb-1.5">
+                            <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-1.5">
                               <span>{post.category}</span>
                               <span aria-hidden="true">·</span>
                               <time dateTime={post.isoDate}>{post.publishedAt}</time>
@@ -767,24 +782,24 @@ export default function App() {
                               </span>
                             </div>
 
-                            <h3 className="font-display text-lg sm:text-xl font-bold text-[#2d1f3d]">
+                            <h3 className="font-heading text-lg sm:text-xl text-foreground">
                               <button
                                 type="button"
                                 onClick={() => openPost(post.slug)}
-                                className="text-left hover:text-[#7c5264] transition-colors focus-visible:outline-none focus-visible:underline"
+                                className="text-left hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
                               >
                                 {post.title}
                               </button>
                             </h3>
 
-                            <p className="mt-1 text-sm text-[#4f4448] line-clamp-2">
+                            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
                               {post.excerpt}
                             </p>
                           </div>
 
                           <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
                             {Array.isArray(post.specs) && post.specs[0] && (
-                              <span className="font-spec text-xs font-semibold text-[#685879] tabular-nums">
+                              <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
                                 {post.specs[0].value}
                               </span>
                             )}
@@ -795,10 +810,10 @@ export default function App() {
                               aria-label={
                                 isSaved ? 'Remove bookmark' : 'Bookmark post'
                               }
-                              className={`w-9 h-9 rounded-full inline-flex items-center justify-center transition-colors ${
+                              className={`w-9 h-9 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer ${
                                 isSaved
-                                  ? 'bg-[#e8b4c8] text-[#2d1f3d]'
-                                  : 'bg-[#f7f3ed] text-[#2d1f3d]/70 hover:bg-[#e8b4c8]/25 hover:text-[#2d1f3d]'
+                                  ? 'glossy-primary'
+                                  : 'glossy-secondary'
                               }`}
                             >
                               <Bookmark
@@ -810,7 +825,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => openPost(post.slug)}
-                              className="px-4 py-2 rounded-full bg-[#2d1f3d] hover:bg-[#3d2b52] text-xs font-semibold text-[#e8b4c8] transition-colors whitespace-nowrap"
+                              className="px-4 py-2 rounded-full glossy-primary text-xs font-semibold whitespace-nowrap cursor-pointer"
                             >
                               Read Post
                             </button>
@@ -819,26 +834,25 @@ export default function App() {
                       );
                     })
                   )}
-                </div>
+                </FolderCard>
               </div>
             </section>
 
-            {/* About Danielle Section */}
+            {/* About Danielle Section inside Manila Project Folder */}
             <section
               ref={aboutSectionRef}
               className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-16 sm:py-20"
             >
-              <div className="rounded-[2rem] bg-white border border-[#e8b4c8]/70 p-6 sm:p-10 lg:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <FolderCard
+                tabLabel="Studio File · Founded by Danielle"
+                bodyClassName="p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+              >
                 <div className="lg:col-span-8 space-y-5">
-                  <div className="font-spec text-xs font-semibold text-[#7c5264] tracking-wide">
-                    Founded by Danielle
-                  </div>
-
-                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#2d1f3d] tracking-tight text-balance">
+                  <h2 className="font-heading text-3xl sm:text-4xl text-foreground">
                     A quiet home for every strand, stitch, and shuttle.
                   </h2>
 
-                  <p className="text-base text-[#4f4448] leading-relaxed max-w-2xl">
+                  <p className="text-base text-card-foreground/90 leading-relaxed max-w-2xl">
                     Hi, I’m Danielle—founder of Project Fibre and a weaver, spinner, knitter, crocheter, cross stitcher, and embroiderer. Project Fibre is a fibre arts blog and online resource dedicated to all things fibre and equipping fibre artists with good apps to make all things fibre easier and more enjoyable.
                   </p>
 
@@ -849,7 +863,7 @@ export default function App() {
                         e.preventDefault();
                         openResources();
                       }}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#e8b4c8] text-[#2d1f3d] text-sm font-semibold hover:bg-[#dfa2bb] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full glossy-primary text-sm font-semibold whitespace-nowrap"
                     >
                       <Layers size={15} />
                       <span>App Resources</span>
@@ -859,7 +873,7 @@ export default function App() {
                       href="https://projectfibreweave.base44.app"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#2d1f3d] text-[#fdf9f3] text-sm font-semibold hover:bg-[#3d2b52] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-full glossy-secondary text-sm font-semibold whitespace-nowrap"
                     >
                       <span>Project Fibre: Weave</span>
                       <ArrowUpRight size={15} />
@@ -867,33 +881,34 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-4 space-y-4">
-                  <div className="p-6 rounded-3xl bg-[#e8b4c8]/25 border border-[#e8b4c8]/70">
-                    <div className="font-spec text-xs font-bold text-[#2d1f3d] mb-2">
-                      Crafts Explored
-                    </div>
-                    <p className="text-sm text-[#2d1f3d] leading-relaxed">
+                <div className="lg:col-span-4 space-y-5">
+                  <FolderCard
+                    tabLabel="Crafts Explored"
+                    bodyClassName="p-5"
+                  >
+                    <p className="text-sm text-foreground leading-relaxed">
                       {DEFAULT_AUTHOR.role.replace('Founder of Project Fibre · ', '')}
                     </p>
-                  </div>
+                  </FolderCard>
 
-                  <div className="p-6 rounded-3xl bg-[#2d1f3d] text-[#fdf9f3]">
-                    <div className="font-spec text-xs font-bold text-[#e8b4c8] mb-2">
-                      Project Fibre: Weave
-                    </div>
-                    <p className="text-sm text-[#fdf9f3]/85 leading-relaxed">
+                  <FolderCard
+                    variant="plum"
+                    tabLabel="Project Fibre: Weave"
+                    bodyClassName="p-5"
+                  >
+                    <p className="text-sm text-[#f5e5ec]/90 leading-relaxed">
                       A web based browser application for making weaving drafts for multishaft looms with ombre and marled yarn options, PNG/.wif export, and cloud account saving.
                     </p>
-                  </div>
+                  </FolderCard>
                 </div>
-              </div>
+              </FolderCard>
             </section>
           </>
         )}
       </main>
 
-      {/* Deep Mulberry Plum Footer with Spun Blossom Rose Accents */}
-      <footer className="border-t border-[#e8b4c8]/40 bg-[#2d1f3d] text-[#fdf9f3] py-12">
+      {/* Deep Mulberry Plum Glossy Footer */}
+      <footer className="glossy-plum-panel border-x-0 border-b-0 py-12">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-4">
             <a
@@ -902,20 +917,20 @@ export default function App() {
                 e.preventDefault();
                 goHome();
               }}
-              className="font-display text-lg font-bold text-[#e8b4c8] hover:text-white transition-colors"
+              className="font-heading text-xl text-[#e8b4c8] hover:text-white transition-colors"
             >
               Project Fibre
             </a>
-            <p className="mt-2.5 text-sm text-[#fdf9f3]/80 max-w-xs leading-relaxed">
+            <p className="mt-2.5 text-sm text-[#f5e5ec]/80 max-w-xs leading-relaxed">
               {SITE_DESCRIPTION}
             </p>
           </div>
 
           <div className="md:col-span-5">
-            <div className="font-spec text-xs font-semibold text-[#e8b4c8] mb-3">
+            <div className="font-mono text-xs font-semibold text-[#e8b4c8] uppercase tracking-wider mb-3">
               Blog Posts by Type
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-2 gap-x-4 text-xs font-medium text-[#fdf9f3]/85">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-2 gap-x-4 text-xs font-medium text-[#f5e5ec]/85">
               <a
                 href="#/"
                 onClick={(e) => {
@@ -943,10 +958,10 @@ export default function App() {
           </div>
 
           <div className="md:col-span-3">
-            <div className="font-spec text-xs font-semibold text-[#e8b4c8] mb-3">
+            <div className="font-mono text-xs font-semibold text-[#e8b4c8] uppercase tracking-wider mb-3">
               App Resources &amp; Info
             </div>
-            <div className="flex flex-col gap-2 text-xs font-medium text-[#fdf9f3]/85">
+            <div className="flex flex-col gap-2 text-xs font-medium text-[#f5e5ec]/85">
               <a
                 href="#/resources"
                 onClick={(e) => {
@@ -977,7 +992,7 @@ export default function App() {
                     aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
-                className="text-left hover:text-[#e8b4c8] transition-colors"
+                className="text-left hover:text-[#e8b4c8] transition-colors cursor-pointer"
               >
                 About Danielle
               </button>
