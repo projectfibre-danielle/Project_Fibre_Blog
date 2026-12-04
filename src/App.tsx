@@ -908,95 +908,85 @@ export default function App() {
       </main>
 
       {/* Deep Mulberry Plum Glossy Footer */}
-      <footer className="glossy-plum-panel border-x-0 border-b-0 py-12">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-8">
-          <div className="md:col-span-4">
-            <a
-              href="#/"
-              onClick={(e) => {
-                e.preventDefault();
-                goHome();
-              }}
-              className="font-heading text-xl text-[#e8b4c8] hover:text-white transition-colors"
-            >
-              Project Fibre
-            </a>
-            <p className="mt-2.5 text-sm text-[#f5e5ec]/80 max-w-xs leading-relaxed">
-              {SITE_DESCRIPTION}
-            </p>
-          </div>
-
-          <div className="md:col-span-5">
-            <div className="font-mono text-xs font-semibold text-[#e8b4c8] uppercase tracking-wider mb-3">
-              Blog Posts by Type
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-2 gap-x-4 text-xs font-medium text-[#f5e5ec]/85">
-              <a
-                href="#/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openCategoryPosts('All');
-                }}
-                className="hover:text-[#e8b4c8] transition-colors"
-              >
-                All Posts
-              </a>
-              {CRAFT_CATEGORIES.map((category) => (
+      <footer className="glossy-plum-panel border-x-0 border-b-0 pt-12 pb-8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-[#e8b4c8]/20">
+            <div className="flex items-start gap-4 max-w-lg">
+              <img
+                src={`${import.meta.env.BASE_URL}assets/aistudio/Gemini_Generated_Image_1n91y51n91y51n91_1__19b3c9c3.jpeg`}
+                alt="Project Fiber Weave — Free Your Fiber seal logo"
+                className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full object-cover border border-[#e8b4c8]/45 shadow-sm shrink-0 mt-0.5"
+              />
+              <div>
                 <a
-                  key={category}
-                  href={`#/category/${encodeURIComponent(category)}`}
+                  href="#/"
                   onClick={(e) => {
                     e.preventDefault();
-                    openCategoryPosts(category);
+                    goHome();
+                  }}
+                  className="font-heading text-xl text-[#e8b4c8] hover:text-white transition-colors"
+                >
+                  Project Fibre
+                </a>
+                <p className="mt-2 text-sm text-[#f5e5ec]/80 max-w-sm leading-relaxed">
+                  {SITE_DESCRIPTION}
+                </p>
+              </div>
+            </div>
+
+            <div className="md:min-w-[220px]">
+              <div className="font-mono text-xs font-semibold text-[#e8b4c8] uppercase tracking-wider mb-3">
+                App Resources &amp; Info
+              </div>
+              <div className="flex flex-col gap-2 text-xs font-medium text-[#f5e5ec]/85">
+                <a
+                  href="#/resources"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openResources();
                   }}
                   className="hover:text-[#e8b4c8] transition-colors"
                 >
-                  {category}
+                  App Resources
                 </a>
-              ))}
+                <a
+                  href="https://projectfibreweave.base44.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#e8b4c8] transition-colors"
+                >
+                  Project Fibre: Weave
+                </a>
+                <a
+                  href="https://ko-fi.com/projectfibre"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#e8b4c8] transition-colors"
+                >
+                  Giving Fibre
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (route.type !== 'home') {
+                      goHome();
+                      setTimeout(() => {
+                        aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+                      }, 80);
+                    } else {
+                      aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }}
+                  className="text-left hover:text-[#e8b4c8] transition-colors cursor-pointer"
+                >
+                  About Danielle
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="md:col-span-3">
-            <div className="font-mono text-xs font-semibold text-[#e8b4c8] uppercase tracking-wider mb-3">
-              App Resources &amp; Info
-            </div>
-            <div className="flex flex-col gap-2 text-xs font-medium text-[#f5e5ec]/85">
-              <a
-                href="#/resources"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openResources();
-                }}
-                className="hover:text-[#e8b4c8] transition-colors"
-              >
-                App Resources
-              </a>
-              <a
-                href="https://projectfibreweave.base44.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#e8b4c8] transition-colors"
-              >
-                Project Fibre: Weave
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  if (route.type !== 'home') {
-                    goHome();
-                    setTimeout(() => {
-                      aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    }, 80);
-                  } else {
-                    aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }}
-                className="text-left hover:text-[#e8b4c8] transition-colors cursor-pointer"
-              >
-                About Danielle
-              </button>
-            </div>
+          <div className="pt-6 text-xs font-mono text-[#f5e5ec]/70">
+            <p>© {new Date().getFullYear()} Project Fibre. All rights reserved.</p>
           </div>
         </div>
       </footer>
