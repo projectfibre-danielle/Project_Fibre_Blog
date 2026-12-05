@@ -7,7 +7,7 @@ import { FolderCard } from './FolderCard';
 type ViewMode = 'color-and-weave' | 'drawdown';
 
 interface ActiveSelection {
-  warpIdx?: number; // 0-based warp end
+  warpIdx?: number; // 0-based warp end (index 0 = End #1, rendered on rightmost column)
   pickIdx?: number; // 0-based weft pick
   shaft?: number; // 1-based shaft
   treadle?: number; // 1-based treadle
@@ -31,6 +31,12 @@ export const InteractiveWeavingDraft: React.FC = () => {
   const treadlesLeftToRight = useMemo(
     () => Array.from({ length: draft.treadles }, (_, idx) => idx + 1),
     [draft.treadles]
+  );
+
+  // Render warp ends right-to-left so index 0 (End #1) sits at the far right next to the tie-up
+  const warpIndicesRightToLeft = useMemo(
+    () => Array.from({ length: draft.warpThreads }, (_, idx) => draft.warpThreads - 1 - idx),
+    [draft.warpThreads]
   );
 
   // Compute linked active highlights across Threading, Tie-up, Treadling, and Drawdown
@@ -241,7 +247,7 @@ export const InteractiveWeavingDraft: React.FC = () => {
       >
         <div className="inline-block min-w-max mx-auto select-none">
           <div className="grid grid-cols-[auto_auto] gap-3 items-start">
-            {/* TOP-LEFT: Warp Color Strip + Threading */}
+            {/* TOP-LEFT: Warp Color Strip + Threading (Right-to-Left: End #1 on far right) */}
             <div className="flex flex-col items-end">
               {/* Warp Color Bar */}
               <div className="flex items-center mb-1.5">
@@ -249,7 +255,8 @@ export const InteractiveWeavingDraft: React.FC = () => {
                   W
                 </span>
                 <div className="flex border border-border/70 rounded-xs overflow-hidden">
-                  {draft.warpColors.map((color, wIdx) => {
+                  {warpIndicesRightToLeft.map((wIdx) => {
+                    const color = draft.warpColors[wIdx];
                     const isActiveCol = activeWarpIdx === wIdx;
                     return (
                       <button
@@ -268,7 +275,7 @@ export const InteractiveWeavingDraft: React.FC = () => {
                 </div>
               </div>
 
-              {/* Threading Grid (Shafts 4..1 top-to-bottom) */}
+              {/* Threading Grid (Shafts 4..1 top-to-bottom, Warp Ends right-to-left) */}
               <div className="border-t border-l border-border/75 bg-card/60">
                 {shaftsTopToBottom.map((shaft) => {
                   const isShaftActive =
@@ -285,7 +292,8 @@ export const InteractiveWeavingDraft: React.FC = () => {
                         {shaft}
                       </span>
                       <div className="flex">
-                        {draft.threading.map((threadShaft, wIdx) => {
+                        {warpIndicesRightToLeft.map((wIdx) => {
+                          const threadShaft = draft.threading[wIdx];
                           const isFilled = threadShaft === shaft;
                           const isColActive = activeWarpIdx === wIdx;
                           const isHighlighted = isColActive || resolvedShaft === shaft;
@@ -370,7 +378,7 @@ export const InteractiveWeavingDraft: React.FC = () => {
               </div>
             </div>
 
-            {/* BOTTOM-LEFT: Drawdown (24 Picks × 24 Ends) */}
+            {/* BOTTOM-LEFT: Drawdown (24 Picks × 24 Ends, Right-to-Left aligned with Threading) */}
             <div className="flex items-start">
               {/* Pick number gutter aligned with Threading gutter */}
               <div className="flex flex-col w-7 pr-1.5 text-right font-mono text-[9px] text-muted-foreground tabular-nums">
@@ -393,7 +401,8 @@ export const InteractiveWeavingDraft: React.FC = () => {
                   const isRowActive = activePickIdx === pIdx;
                   return (
                     <div key={`dd-row-${pIdx}`} className="flex">
-                      {row.map((isWarpUp, wIdx) => {
+                      {warpIndicesRightToLeft.map((wIdx) => {
+                        const isWarpUp = row[wIdx];
                         const isColActive = activeWarpIdx === wIdx;
                         const isCrosshair = isRowActive || isColActive;
                         const isExactCell = isRowActive && isColActive;
@@ -520,7 +529,7 @@ export const InteractiveWeavingDraft: React.FC = () => {
           {/* Axis Footer Labels */}
           <div className="mt-2.5 flex items-center justify-between gap-4 pl-7 text-[10px] font-mono text-muted-foreground">
             <div className="flex items-center gap-3">
-              <span>Warp 1 → {draft.warpThreads} (Ombre Lilac to Plum)</span>
+              <span>Warp {draft.warpThreads} ← 1 (Right to Left)</span>
               <span>·</span>
               <span>Weft: Spun Blossom Rose (#e8b4c8)</span>
             </div>
