@@ -31,6 +31,7 @@ export interface BlogPost {
   readTimeMinutes: number;
   author: AuthorProfile;
   coverImage?: string;
+  thumbnailImage?: string;
   coverCaption?: string;
   featuredTier: 'lead' | 'featured' | 'dispatch';
   specs: GaugeSpec[];

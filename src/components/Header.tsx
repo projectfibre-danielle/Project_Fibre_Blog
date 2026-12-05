@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, Terminal, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 export type NavDestination =
   | 'all-posts'
   | 'weaving'
   | 'handspun'
-  | 'knitwear'
   | 'resources';
 
 interface HeaderProps {
@@ -16,13 +15,12 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { isNight, toggleTheme } = useTheme();
+  const { isNight, isKraken, toggleTheme, toggleUiTheme } = useTheme();
 
   const navItems: { id: NavDestination; label: string; href: string }[] = [
     { id: 'all-posts', label: 'Blog Posts', href: '#/' },
     { id: 'weaving', label: 'Weaving', href: '#/category/Weaving' },
     { id: 'handspun', label: 'Handspun', href: '#/category/Handspun' },
-    { id: 'knitwear', label: 'Knitwear', href: '#/category/Knitwear' },
   ];
 
   const handleNavClick = (
@@ -36,17 +34,17 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
 
   return (
     <header className="sticky top-0 z-40 glossy-popover border-x-0 border-t-0 rounded-none">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 h-16 flex items-center justify-between gap-6">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 h-16 flex items-center justify-between gap-4">
         {/* Zone 1: Brand Wordmark */}
         <a
           href="#/"
           onClick={(e) => handleNavClick(e, 'all-posts')}
-          className="font-heading text-xl sm:text-2xl text-foreground hover:text-primary transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+          className="font-heading text-lg sm:text-2xl text-foreground hover:text-primary transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
         >
-          Project Fibre
+          Project Fibre: Blog
         </a>
 
-        {/* Zone 2: Clean single-line links to blog posts & craft types */}
+        {/* Zone 2: Clean single-line links (Knitwear removed) */}
         <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
           {navItems.map((item) => {
             const isActive = activeNav === item.id;
@@ -67,8 +65,27 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
           })}
         </nav>
 
-        {/* Zone 3: Day/Night Switch + App Resources CTA */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Let's get kraken Toggle, Day/Night Switch & App Resources CTA */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleUiTheme}
+            aria-pressed={isKraken}
+            title={
+              isKraken
+                ? 'Switch back to Brand Theme'
+                : "Activate Let's get kraken theme"
+            }
+            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              isKraken
+                ? 'glossy-primary ring-2 ring-ring/50'
+                : 'glossy-secondary'
+            }`}
+          >
+            <Terminal size={13} />
+            <span>Let&apos;s get kraken</span>
+          </button>
+
           <button
             type="button"
             onClick={toggleTheme}
@@ -77,7 +94,7 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold glossy-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {isNight ? <Sun size={14} /> : <Moon size={14} />}
-            <span className="hidden sm:inline">{isNight ? 'Day' : 'Night'}</span>
+            <span className="hidden lg:inline">{isNight ? 'Day' : 'Night'}</span>
           </button>
 
           <a
@@ -106,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden glossy-popover border-x-0 border-b px-4 py-4 space-y-1.5">
+        <div className="md:hidden glossy-popover border-x-0 border-b px-4 py-4 space-y-2">
           {navItems.map((item) => {
             const isActive = activeNav === item.id;
             return (
@@ -124,7 +141,22 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
               </a>
             );
           })}
-          <div className="pt-2">
+
+          <div className="pt-2 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => toggleUiTheme()}
+              aria-pressed={isKraken}
+              className={`inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full text-xs font-semibold cursor-pointer ${
+                isKraken ? 'glossy-primary' : 'glossy-secondary'
+              }`}
+            >
+              <Terminal size={14} />
+              <span>
+                {isKraken ? "Let's get kraken: On" : "Let's get kraken"}
+              </span>
+            </button>
+
             <a
               href="#/resources"
               onClick={(e) => handleNavClick(e, 'resources')}

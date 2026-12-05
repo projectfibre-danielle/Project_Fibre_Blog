@@ -3,32 +3,46 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
   Bookmark,
+  Heart,
   Layers,
   Search,
 } from 'lucide-react';
 import { FolderCard } from './components/FolderCard';
 import { Header, NavDestination } from './components/Header';
-import { PostReader } from './components/PostReader';
 import { ResilientImage } from './components/ResilientImage';
-import { ResourcesPage } from './components/ResourcesPage';
+import { LoadingScreen, NotFound404 } from './components/SquirrelIllustrations';
 import { DEFAULT_AUTHOR, INITIAL_POSTS } from './data/posts';
 import { BlogPost, CraftCategory } from './types/blog';
+import {
+  applyHomeSeo,
+  applyNotFoundSeo,
+  applyPostSeo,
+  applyResourcesSeo,
+} from './utils/seo';
+
+const PostReader = React.lazy(() =>
+  import('./components/PostReader').then((m) => ({ default: m.PostReader }))
+);
+const ResourcesPage = React.lazy(() =>
+  import('./components/ResourcesPage').then((m) => ({ default: m.ResourcesPage }))
+);
 
 type FilterTab = 'All' | CraftCategory | 'Saved';
 type RouteView =
   | { type: 'home' }
   | { type: 'resources' }
-  | { type: 'post'; slug: string };
+  | { type: 'post'; slug: string }
+  | { type: 'not-found' };
 
 const STORAGE_SAVED_KEY = 'project_fibre_saved_ids_v1';
 
 const SITE_DESCRIPTION =
-  'A fibre arts blog dedicated to all things fibre and equipping fibre artists with good resources and apps to make all things fibre easier and more enjoyable.';
+  'Project Fibre: Blog is a fibre arts blog dedicated to all things fibre and equipping fibre artists with good resources and apps to make all things fibre easier and more enjoyable.';
 
 const CRAFT_CATEGORIES: CraftCategory[] = [
   'Weaving',
@@ -41,16 +55,37 @@ const CRAFT_CATEGORIES: CraftCategory[] = [
   'Pattern Notes',
 ];
 
+function isUnknownPathname(): boolean {
+  if (typeof window === 'undefined') return false;
+  const rawPath = window.location.pathname || '/';
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  let normalized = rawPath;
+  if (base && base !== '/' && normalized.startsWith(base)) {
+    normalized = normalized.slice(base.length) || '/';
+  }
+  return normalized !== '/' && normalized !== '' && normalized !== '/index.html';
+}
+
 function parseHashRoute(): { route: RouteView; category?: CraftCategory } {
   const hash = window.location.hash;
+
+  if (!hash && isUnknownPathname()) {
+    return { route: { type: 'not-found' } };
+  }
+
+  if (!hash || hash === '#' || hash === '#/') {
+    return { route: { type: 'home' } };
+  }
   if (hash === '#/resources') {
     return { route: { type: 'resources' } };
   }
   if (hash.startsWith('#/post/')) {
+    const slug = decodeURIComponent(hash.slice('#/post/'.length)).trim();
+    if (!slug) return { route: { type: 'not-found' } };
     return {
       route: {
         type: 'post',
-        slug: decodeURIComponent(hash.slice('#/post/'.length)),
+        slug,
       },
     };
   }
@@ -61,8 +96,9 @@ function parseHashRoute(): { route: RouteView; category?: CraftCategory } {
     if (CRAFT_CATEGORIES.includes(rawCat)) {
       return { route: { type: 'home' }, category: rawCat };
     }
+    return { route: { type: 'not-found' } };
   }
-  return { route: { type: 'home' } };
+  return { route: { type: 'not-found' } };
 }
 
 export default function App() {
@@ -114,6 +150,26 @@ export default function App() {
         : null,
     [route, allPosts]
   );
+
+  const isNotFound =
+    route.type === 'not-found' || (route.type === 'post' && !activePost);
+
+  // Dynamic SEO updates per view / blog post
+  useEffect(() => {
+    if (isNotFound) {
+      applyNotFoundSeo();
+      return;
+    }
+    if (route.type === 'resources') {
+      applyResourcesSeo();
+      return;
+    }
+    if (route.type === 'post' && activePost) {
+      applyPostSeo(activePost);
+      return;
+    }
+    applyHomeSeo(allPosts.length);
+  }, [route, activePost, isNotFound, allPosts.length]);
 
   const leadPost = useMemo(
     () =>
@@ -184,6 +240,10 @@ export default function App() {
   };
 
   const goHome = () => {
+    if (isUnknownPathname()) {
+      const base = import.meta.env.BASE_URL || '/';
+      window.history.replaceState(null, '', base);
+    }
     window.location.hash = '#/';
     setRoute({ type: 'home' });
     setFilterTab('All');
@@ -211,10 +271,6 @@ export default function App() {
     }
     if (dest === 'handspun') {
       openCategoryPosts('Handspun');
-      return;
-    }
-    if (dest === 'knitwear') {
-      openCategoryPosts('Knitwear');
     }
   };
 
@@ -222,7 +278,6 @@ export default function App() {
     if (route.type === 'resources') return 'resources';
     if (filterTab === 'Weaving') return 'weaving';
     if (filterTab === 'Handspun') return 'handspun';
-    if (filterTab === 'Knitwear') return 'knitwear';
     return 'all-posts';
   }, [route.type, filterTab]);
 
@@ -249,17 +304,23 @@ export default function App() {
       <Header activeNav={activeNav} onNavigate={handleNavigate} />
 
       <main className="flex-1">
-        {route.type === 'resources' ? (
-          <ResourcesPage onBack={goHome} />
+        {isNotFound ? (
+          <NotFound404 onReturnHome={goHome} />
+        ) : route.type === 'resources' ? (
+          <Suspense fallback={<LoadingScreen message="Opening studio app resources..." />}>
+            <ResourcesPage onBack={goHome} />
+          </Suspense>
         ) : route.type === 'post' && activePost ? (
-          <PostReader
-            post={activePost}
-            allPosts={allPosts}
-            isSaved={savedIds.includes(activePost.id)}
-            onToggleSave={toggleSave}
-            onBack={goHome}
-            onSelectPost={openPost}
-          />
+          <Suspense fallback={<LoadingScreen message="Unwinding post notes..." />}>
+            <PostReader
+              post={activePost}
+              allPosts={allPosts}
+              isSaved={savedIds.includes(activePost.id)}
+              onToggleSave={toggleSave}
+              onBack={goHome}
+              onSelectPost={openPost}
+            />
+          </Suspense>
         ) : (
           <>
             {/* Tier 1: Hero on Glossy Knitted Dot Mesh Canvas */}
@@ -284,7 +345,7 @@ export default function App() {
                         {leadPost.title}
                       </h1>
 
-                      <p className="mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[54ch]">
+                      <p className="mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[54ch] line-clamp-3">
                         {leadPost.excerpt}
                       </p>
 
@@ -324,12 +385,35 @@ export default function App() {
                       className="lg:col-span-5"
                       tabLabel={
                         (Array.isArray(leadPost.specs) ? leadPost.specs : []).length > 0
-                          ? 'Loom & Gauge Specs'
+                          ? 'Post Dossier · Specs'
                           : 'Post Dossier'
                       }
                       bodyClassName="p-7 sm:p-8 flex flex-col justify-between"
                     >
-                      <div className="folder-crease pt-3 -mt-2">
+                      <div className="folder-crease pt-3 -mt-2 space-y-4">
+                        {/* Scaled thumbnail + concise excerpt in Post Dossier */}
+                        <div className="flex items-start gap-4">
+                          {leadPost.thumbnailImage && (
+                            <button
+                              type="button"
+                              onClick={() => openPost(leadPost.slug)}
+                              className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-border/60 bg-muted shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <ResilientImage
+                                src={leadPost.thumbnailImage}
+                                alt={leadPost.title}
+                                hideOnError
+                                className="w-full h-full object-cover"
+                              />
+                            </button>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm text-card-foreground/90 leading-relaxed line-clamp-3">
+                              {leadPost.excerpt}
+                            </p>
+                          </div>
+                        </div>
+
                         {(Array.isArray(leadPost.specs) ? leadPost.specs : []).length > 0 ? (
                           <dl className="divide-y divide-border/45">
                             {(Array.isArray(leadPost.specs) ? leadPost.specs : [])
@@ -337,7 +421,7 @@ export default function App() {
                               .map((spec) => (
                                 <div
                                   key={spec.label}
-                                  className="py-2.5 flex items-baseline justify-between gap-4"
+                                  className="py-2 flex items-baseline justify-between gap-4"
                                 >
                                   <dt className="font-mono text-xs text-muted-foreground">
                                     {spec.label}
@@ -349,7 +433,7 @@ export default function App() {
                               ))}
                           </dl>
                         ) : (
-                          <p className="text-sm text-muted-foreground leading-relaxed">
+                          <p className="font-mono text-xs text-muted-foreground leading-relaxed">
                             {(Array.isArray(leadPost.tags) ? leadPost.tags : []).length > 0
                               ? (leadPost.tags || []).slice(0, 6).join(' · ')
                               : `${leadPost.category} · ${leadPost.readTimeMinutes} min read`}
@@ -386,7 +470,7 @@ export default function App() {
                       </div>
 
                       <h1 className="font-heading text-[38px] sm:text-[48px] lg:text-[56px] text-foreground">
-                        Project Fibre
+                        Project Fibre: Blog
                       </h1>
 
                       <p className="mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[56ch]">
@@ -529,13 +613,13 @@ export default function App() {
               </div>
             </section>
 
-            {/* Tier 2: Recent Blog Posts (shown once Danielle adds posts) */}
+            {/* Tier 2: Post Dossiers (shown once Danielle adds posts) */}
             {featuredPosts.length > 0 && (
               <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-14 sm:py-16">
                 <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                   <div>
                     <h2 className="font-heading text-2xl sm:text-4xl text-foreground">
-                      Recent Blog Posts
+                      Post Dossiers
                     </h2>
                     <p className="mt-2 text-sm sm:text-base text-muted-foreground">
                       Pattern notebooks, yarn studies, and textile guides from the studio bench.
@@ -557,6 +641,7 @@ export default function App() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                   {featuredPosts.map((post) => {
                     const isSaved = savedIds.includes(post.id);
+                    const thumbSrc = post.thumbnailImage;
                     return (
                       <FolderCard
                         key={post.id}
@@ -565,15 +650,16 @@ export default function App() {
                         tabLabel={`${post.category} · ${post.publishedAt}`}
                         bodyClassName="flex flex-col overflow-hidden"
                       >
-                        {post.coverImage && (
+                        {thumbSrc && (
                           <button
                             type="button"
                             onClick={() => openPost(post.slug)}
-                            className="block w-full aspect-[4/3] overflow-hidden bg-muted text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="block w-full h-44 overflow-hidden bg-muted border-b border-border/45 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <ResilientImage
-                              src={post.coverImage}
+                              src={thumbSrc}
                               alt={post.title}
+                              hideOnError
                               className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300"
                             />
                           </button>
@@ -712,7 +798,7 @@ export default function App() {
                   })}
                 </div>
 
-                {/* Archive List / Clean Empty State inside Manila Folder */}
+                {/* Archive Dossier List / Clean Empty State inside Manila Folder */}
                 <FolderCard
                   tabLabel={
                     filterTab === 'All'
@@ -766,35 +852,53 @@ export default function App() {
                   ) : (
                     filteredArchivePosts.map((post) => {
                       const isSaved = savedIds.includes(post.id);
+                      const thumbSrc = post.thumbnailImage;
                       return (
                         <div
                           key={post.id}
                           className="p-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-secondary/25 transition-colors"
                         >
-                          <div className="max-w-2xl">
-                            <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-1.5">
-                              <span>{post.category}</span>
-                              <span aria-hidden="true">·</span>
-                              <time dateTime={post.isoDate}>{post.publishedAt}</time>
-                              <span aria-hidden="true">·</span>
-                              <span className="tabular-nums">
-                                {post.readTimeMinutes} min read
-                              </span>
-                            </div>
-
-                            <h3 className="font-heading text-lg sm:text-xl text-foreground">
+                          <div className="flex items-start gap-4 max-w-2xl min-w-0">
+                            {thumbSrc && (
                               <button
                                 type="button"
                                 onClick={() => openPost(post.slug)}
-                                className="text-left hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
+                                className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-border/60 bg-muted shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
-                                {post.title}
+                                <ResilientImage
+                                  src={thumbSrc}
+                                  alt={post.title}
+                                  hideOnError
+                                  className="w-full h-full object-cover"
+                                />
                               </button>
-                            </h3>
+                            )}
 
-                            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-                              {post.excerpt}
-                            </p>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-1.5">
+                                <span>{post.category}</span>
+                                <span aria-hidden="true">·</span>
+                                <time dateTime={post.isoDate}>{post.publishedAt}</time>
+                                <span aria-hidden="true">·</span>
+                                <span className="tabular-nums">
+                                  {post.readTimeMinutes} min read
+                                </span>
+                              </div>
+
+                              <h3 className="font-heading text-lg sm:text-xl text-foreground">
+                                <button
+                                  type="button"
+                                  onClick={() => openPost(post.slug)}
+                                  className="text-left hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
+                                >
+                                  {post.title}
+                                </button>
+                              </h3>
+
+                              <p className="mt-1 text-sm text-muted-foreground line-clamp-3">
+                                {post.excerpt}
+                              </p>
+                            </div>
                           </div>
 
                           <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
@@ -853,7 +957,7 @@ export default function App() {
                   </h2>
 
                   <p className="text-base text-card-foreground/90 leading-relaxed max-w-2xl">
-                    Hi, I’m Danielle—founder of Project Fibre and a weaver, spinner, knitter, crocheter, cross stitcher, and embroiderer. Project Fibre is a fibre arts blog and online resource dedicated to all things fibre and equipping fibre artists with good apps to make all things fibre easier and more enjoyable.
+                    Hi, I’m Danielle—founder of Project Fibre: Blog and a weaver, spinner, knitter, crocheter, cross stitcher, and embroiderer. Project Fibre: Blog is a fibre arts blog and online resource dedicated to all things fibre and equipping fibre artists with good apps to make all things fibre easier and more enjoyable.
                   </p>
 
                   <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -882,12 +986,12 @@ export default function App() {
                 </div>
 
                 <div className="lg:col-span-4 space-y-5">
-                  <FolderCard
-                    tabLabel="Crafts Explored"
-                    bodyClassName="p-5"
-                  >
+                  <FolderCard tabLabel="Crafts Explored" bodyClassName="p-5">
                     <p className="text-sm text-foreground leading-relaxed">
-                      {DEFAULT_AUTHOR.role.replace('Founder of Project Fibre · ', '')}
+                      {DEFAULT_AUTHOR.role.replace(
+                        'Founder of Project Fibre: Blog · ',
+                        ''
+                      )}
                     </p>
                   </FolderCard>
 
@@ -896,7 +1000,7 @@ export default function App() {
                     tabLabel="Project Fibre: Weave"
                     bodyClassName="p-5"
                   >
-                    <p className="text-sm text-[#f5e5ec]/90 leading-relaxed">
+                    <p className="text-sm leading-relaxed opacity-90">
                       A web based browser application for making weaving drafts for multishaft looms with ombre and marled yarn options, PNG/.wif export, and cloud account saving.
                     </p>
                   </FolderCard>
@@ -907,10 +1011,10 @@ export default function App() {
         )}
       </main>
 
-      {/* Deep Mulberry Plum Glossy Footer */}
+      {/* Deep Mulberry Plum Glossy Footer (Copyright keeps "Project Fibre", Giving Fibre is a button) */}
       <footer className="glossy-plum-panel border-x-0 border-b-0 pt-12 pb-8">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-[#e8b4c8]/20">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-current/20">
             <div className="flex items-start gap-4 max-w-lg">
               <img
                 src={`${import.meta.env.BASE_URL}assets/aistudio/Gemini_Generated_Image_1n91y51n91y51n91_1__19b3c9c3.jpeg`}
@@ -924,68 +1028,75 @@ export default function App() {
                     e.preventDefault();
                     goHome();
                   }}
-                  className="font-heading text-xl text-[#e8b4c8] hover:text-white transition-colors"
+                  className="font-heading text-xl footer-accent hover:opacity-80 transition-opacity"
                 >
-                  Project Fibre
+                  Project Fibre: Blog
                 </a>
-                <p className="mt-2 text-sm text-[#f5e5ec]/80 max-w-sm leading-relaxed">
+                <p className="mt-2 text-sm opacity-80 max-w-sm leading-relaxed">
                   {SITE_DESCRIPTION}
                 </p>
               </div>
             </div>
 
-            <div className="md:min-w-[220px]">
-              <div className="font-mono text-xs font-semibold text-[#e8b4c8] uppercase tracking-wider mb-3">
-                App Resources &amp; Info
+            <div className="md:min-w-[240px] space-y-4">
+              <div>
+                <div className="font-mono text-xs font-semibold footer-accent uppercase tracking-wider mb-3">
+                  App Resources &amp; Info
+                </div>
+                <div className="flex flex-col gap-2 text-xs font-medium opacity-90">
+                  <a
+                    href="#/resources"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openResources();
+                    }}
+                    className="hover:underline transition-colors"
+                  >
+                    App Resources
+                  </a>
+                  <a
+                    href="https://projectfibreweave.base44.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline transition-colors"
+                  >
+                    Project Fibre: Weave
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (route.type !== 'home') {
+                        goHome();
+                        setTimeout(() => {
+                          aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+                        }, 80);
+                      } else {
+                        aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+                      }
+                    }}
+                    className="text-left hover:underline transition-colors cursor-pointer"
+                  >
+                    About Danielle
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-col gap-2 text-xs font-medium text-[#f5e5ec]/85">
-                <a
-                  href="#/resources"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    openResources();
-                  }}
-                  className="hover:text-[#e8b4c8] transition-colors"
-                >
-                  App Resources
-                </a>
-                <a
-                  href="https://projectfibreweave.base44.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#e8b4c8] transition-colors"
-                >
-                  Project Fibre: Weave
-                </a>
+
+              <div className="pt-1">
                 <a
                   href="https://ko-fi.com/projectfibre"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#e8b4c8] transition-colors"
+                  className="footer-giving-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full active:scale-[0.98] text-xs font-semibold transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring"
                 >
-                  Giving Fibre
+                  <Heart size={14} className="fill-current" />
+                  <span>Giving Fibre</span>
+                  <ArrowUpRight size={14} />
                 </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (route.type !== 'home') {
-                      goHome();
-                      setTimeout(() => {
-                        aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-                      }, 80);
-                    } else {
-                      aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }}
-                  className="text-left hover:text-[#e8b4c8] transition-colors cursor-pointer"
-                >
-                  About Danielle
-                </button>
               </div>
             </div>
           </div>
 
-          <div className="pt-6 text-xs font-mono text-[#f5e5ec]/70">
+          <div className="pt-6 text-xs font-mono opacity-75">
             <p>© {new Date().getFullYear()} Project Fibre. All rights reserved.</p>
           </div>
         </div>

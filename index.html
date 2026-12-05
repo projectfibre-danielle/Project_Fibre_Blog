@@ -3,9 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Project Fibre:Blog</title>
+    <title>Project Fibre: Blog — Weaving Tutorials, Drafts &amp; Fiber Arts</title>
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <meta name="description" content="Project Fibre: Blog is a fibre arts blog dedicated to all things fibre and documenting the journey of equipping fibre artists with good resources and digital apps to make all things fibre easier and more enjoyable." />
+    <link rel="canonical" href="https://blog.projectfibre.com/" />
+    <meta
+      name="description"
+      content="Project Fibre: Blog is a fibre arts blog and resource by Danielle featuring weaving drafts, handspinning, embroidery, cross stitch, and maker tools."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Project Fibre: Blog" />
+    <meta property="og:title" content="Project Fibre: Blog — Weaving Tutorials, Drafts &amp; Fiber Arts" />
+    <meta
+      property="og:description"
+      content="Project Fibre: Blog is a fibre arts blog and resource by Danielle featuring weaving drafts, handspinning, embroidery, cross stitch, and maker tools."
+    />
+    <meta property="og:url" content="https://blog.projectfibre.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Project Fibre: Blog — Weaving Tutorials, Drafts &amp; Fiber Arts" />
+    <meta
+      name="twitter:description"
+      content="Project Fibre: Blog is a fibre arts blog and resource by Danielle featuring weaving drafts, handspinning, embroidery, cross stitch, and maker tools."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,10 +33,17 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('project_fibre_theme_v1');
-          var isDark = saved === 'dark';
+          var savedMode = localStorage.getItem('project_fibre_theme_v1');
+          var savedUi = localStorage.getItem('project_fibre_ui_theme_v1');
+          var isDark = savedMode === 'dark';
+          var isKraken = savedUi === 'kraken';
           document.documentElement.classList.toggle('dark', isDark);
           document.documentElement.setAttribute('data-theme', isDark ? 'night' : 'day');
+          if (isKraken) {
+            document.documentElement.setAttribute('data-ui', 'kraken');
+          } else {
+            document.documentElement.removeAttribute('data-ui');
+          }
         } catch (e) {}
       })();
     </script>

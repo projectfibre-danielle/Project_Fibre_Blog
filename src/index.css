@@ -3,10 +3,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   SECTION 1: PROJECT FIBRE: WEAVE — BRAND TYPOGRAPHY & COLOR TOKENS
+   SECTION 1: PROJECT FIBRE: WEAVE — BRAND & KRAKEN TYPOGRAPHY / COLOR TOKENS
    (Copy Sections 1–3 into your separate publisher repo for an exact preview.)
    Requires Google Fonts:
-   - Playwrite IT Moderna (wght 100..400) — Display & Headings
+   - Playwrite IT Moderna (wght 100..400) — Brand Display & Headings
+   - DotGothic16 — "Let's get kraken" Display & Headings
    - IBM Plex Sans (wght 400, 500, 600, 700, italic) — Body & UI
    - System monospace stack — Technical Specs & Draft Readouts
    ============================================================================ */
@@ -44,7 +45,7 @@
 }
 
 @layer base {
-  /* Classic UI — Day preset (soft rose #e8b4c8 background + deep plum #2d1f3d buttons) */
+  /* Classic Brand UI — Day preset (soft rose #e8b4c8 background + deep plum #2d1f3d buttons) */
   :root {
     --background: 337 53% 81%;
     --foreground: 268 36% 15%;
@@ -83,7 +84,7 @@
     --heading-tracking: 0.01em;
     --heading-leading: 1.35;
 
-    /* Glossy surface variables (Day) */
+    /* Glossy surface variables (Brand Day) */
     --glass-card-bg: hsla(var(--card) / 0.86);
     --glass-card-solid-bg: hsla(var(--card) / 0.94);
     --glass-popover-bg: hsla(var(--popover) / 0.9);
@@ -95,7 +96,7 @@
     --glass-primary-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 6px 16px -6px hsla(var(--primary) / 0.55);
   }
 
-  /* Classic UI — Night preset (#2d1f3d deep plum background + #e8b4c8 soft rose primary) */
+  /* Classic Brand UI — Night preset (#2d1f3d deep plum background + #e8b4c8 soft rose primary) */
   .dark {
     --background: 268 33% 11%;
     --foreground: 337 45% 93%;
@@ -125,9 +126,9 @@
     --tieup-text: 0 0% 100%;
     --bracket-ink: 337 50% 84%;
 
-    /* Glossy surface variables (Night) */
+    /* Glossy surface variables (Brand Night) */
     --glass-card-bg: hsla(var(--card) / 0.78);
-    --glass-card-solid-bg: hsla(var(--card) / 0.88);
+    --glass-card-solid-bg: hsla(var(--card) / 0.9);
     --glass-popover-bg: hsla(var(--popover) / 0.88);
     --glass-inset-top: rgba(232, 180, 200, 0.22);
     --glass-inset-bottom: rgba(0, 0, 0, 0.35);
@@ -135,6 +136,94 @@
     --glass-hover-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.68);
     --glass-primary-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 54%);
     --glass-primary-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.52), 0 8px 20px -6px rgba(232, 180, 200, 0.35);
+  }
+
+  /* "Let's get kraken" UI — Day preset (crisp white #FFFFFF & solid black #000000 + DotGothic16 headings) */
+  :root[data-ui="kraken"] {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 25%;
+    --accent: 0 0% 92%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 12%;
+    --input: 0 0% 12%;
+    --ring: 0 0% 0%;
+
+    /* Weaving draft grid tokens */
+    --thread-fill: 0 0% 0%;
+    --tieup-fill: 0 0% 0%;
+    --tieup-sunk-fill: 0 0% 42%;
+    --treadling-fill: 0 0% 0%;
+    --tieup-text: 0 0% 100%;
+    --bracket-ink: 0 0% 0%;
+
+    --font-heading: 'DotGothic16', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'DotGothic16', ui-sans-serif, system-ui, sans-serif;
+
+    --glass-card-bg: #ffffff;
+    --glass-card-solid-bg: #ffffff;
+    --glass-popover-bg: #ffffff;
+    --glass-inset-top: transparent;
+    --glass-inset-bottom: transparent;
+    --glass-drop-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.9);
+    --glass-hover-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.95);
+    --glass-primary-sheen: none;
+    --glass-primary-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* "Let's get kraken" UI — Night preset (pure black #000000 with coder green #00FF41 + DotGothic16 headings) */
+  :root[data-ui="kraken"].dark {
+    --background: 0 0% 0%;
+    --foreground: 135 100% 50%;
+    --card: 0 0% 3%;
+    --card-foreground: 135 100% 50%;
+    --popover: 0 0% 3%;
+    --popover-foreground: 135 100% 50%;
+    --primary: 135 100% 50%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 135 40% 9%;
+    --secondary-foreground: 135 100% 60%;
+    --muted: 135 30% 6%;
+    --muted-foreground: 135 80% 45%;
+    --accent: 135 45% 12%;
+    --accent-foreground: 135 100% 62%;
+    --destructive: 0 75% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 135 100% 38%;
+    --input: 135 100% 38%;
+    --ring: 135 100% 50%;
+
+    /* Weaving draft grid tokens */
+    --thread-fill: 135 100% 50%;
+    --tieup-fill: 135 100% 50%;
+    --tieup-sunk-fill: 135 60% 28%;
+    --treadling-fill: 135 100% 50%;
+    --tieup-text: 0 0% 0%;
+    --bracket-ink: 135 100% 50%;
+
+    --font-heading: 'DotGothic16', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'DotGothic16', ui-sans-serif, system-ui, sans-serif;
+
+    --glass-card-bg: #050505;
+    --glass-card-solid-bg: #050505;
+    --glass-popover-bg: #050505;
+    --glass-inset-top: rgba(0, 255, 65, 0.14);
+    --glass-inset-bottom: transparent;
+    --glass-drop-shadow: 0 0 18px -6px rgba(0, 255, 65, 0.25);
+    --glass-hover-shadow: 0 0 24px -4px rgba(0, 255, 65, 0.4);
+    --glass-primary-sheen: none;
+    --glass-primary-shadow: 0 0 14px -4px rgba(0, 255, 65, 0.5);
   }
 
   * {
@@ -157,19 +246,26 @@
     font-family: var(--font-body);
     line-height: 1.65;
     overflow-x: hidden;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  :root:not([data-ui="kraken"]) body {
     background-image:
       radial-gradient(circle at 12% 8%, hsla(337, 72%, 90%, 0.45) 0%, transparent 46%),
       radial-gradient(circle at 88% 16%, hsla(268, 40%, 74%, 0.22) 0%, transparent 44%),
       radial-gradient(circle at 50% 100%, hsla(337, 65%, 88%, 0.35) 0%, transparent 50%);
     background-attachment: fixed;
-    transition: background-color 220ms ease, color 220ms ease;
   }
 
-  .dark body {
+  :root:not([data-ui="kraken"]).dark body {
     background-image:
       radial-gradient(circle at 14% 10%, hsla(337, 55%, 45%, 0.22) 0%, transparent 45%),
       radial-gradient(circle at 86% 18%, hsla(268, 55%, 36%, 0.35) 0%, transparent 48%),
       radial-gradient(circle at 50% 100%, hsla(337, 50%, 35%, 0.16) 0%, transparent 50%);
+  }
+
+  :root[data-ui="kraken"] body {
+    background-image: none;
   }
 
   button, label, input, select, textarea {
@@ -195,7 +291,7 @@
 }
 
 /* ============================================================================
-   SECTION 2: GLOSSY DAY / NIGHT LIQUID SURFACE UTILITIES
+   SECTION 2: GLOSSY DAY / NIGHT LIQUID SURFACE UTILITIES + MANILA FOLDERS
    ============================================================================ */
 
 .bg-card,
@@ -250,8 +346,17 @@
 
 .dark .glossy-popover {
   box-shadow:
-    inset 0 1px 0 0 rgba(232, 180, 200, 0.18),
+    inset 0 1px 0 0 var(--glass-inset-top),
     0 20px 44px -12px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-ui="kraken"] .bg-card,
+:root[data-ui="kraken"] .glossy-card,
+:root[data-ui="kraken"] .glossy-popover,
+:root[data-ui="kraken"] .glossy-reading-sheet {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: hsl(var(--border));
 }
 
 .glossy-primary,
@@ -285,6 +390,14 @@ a.bg-primary:hover {
   transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
 }
 
+:root[data-ui="kraken"] .glossy-secondary {
+  background-image: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: hsl(var(--border));
+  box-shadow: none;
+}
+
 .glossy-secondary:hover {
   background-color: hsla(var(--secondary) / 0.92);
 }
@@ -300,7 +413,65 @@ a.bg-primary:hover {
     0 16px 36px -14px rgba(24, 14, 36, 0.45);
 }
 
-/* Manila Project File Folder Card Silhouette (Day & Night tokens preserved) */
+:root[data-ui="kraken"] .glossy-plum-panel {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+  background-image: none;
+  box-shadow: none;
+}
+
+:root[data-ui="kraken"].dark .glossy-plum-panel {
+  background-color: #000000;
+  color: #00ff41;
+  border-color: hsl(var(--border));
+  background-image: none;
+  box-shadow: none;
+}
+
+.footer-accent {
+  color: #e8b4c8;
+}
+
+:root[data-ui="kraken"] .footer-accent {
+  color: #ffffff;
+}
+
+:root[data-ui="kraken"].dark .footer-accent {
+  color: #00ff41;
+}
+
+.footer-giving-btn {
+  background-color: #e8b4c8;
+  color: #2d1f3d;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+}
+
+.footer-giving-btn:hover {
+  background-color: #f2cad9;
+}
+
+:root[data-ui="kraken"] .footer-giving-btn {
+  background-color: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+
+:root[data-ui="kraken"] .footer-giving-btn:hover {
+  background-color: #e5e5e5;
+}
+
+:root[data-ui="kraken"].dark .footer-giving-btn {
+  background-color: #00ff41;
+  color: #000000;
+  box-shadow: 0 0 14px -4px rgba(0, 255, 65, 0.5);
+}
+
+:root[data-ui="kraken"].dark .footer-giving-btn:hover {
+  filter: brightness(1.08);
+}
+
+/* Manila Project File Folder Card Silhouette */
 .folder-shell {
   position: relative;
   display: flex;
@@ -313,14 +484,13 @@ a.bg-primary:hover {
 }
 
 .folder-shell-interactive:hover .folder-body {
-  border-color: hsl(var(--primary) / 0.6);
+  border-color: hsl(var(--primary) / 0.75);
   box-shadow:
     inset 0 1px 0 0 var(--glass-inset-top),
     inset 0 -1px 0 0 var(--glass-inset-bottom),
     var(--glass-hover-shadow);
 }
 
-/* Back leaf of the project folder peeking above the top-right edge */
 .folder-back-flap {
   position: absolute;
   top: 0.42rem;
@@ -340,7 +510,12 @@ a.bg-primary:hover {
   background-color: hsla(var(--muted) / 0.92);
 }
 
-/* Die-cut top-left manila folder tab seamlessly joined to .folder-body */
+:root[data-ui="kraken"] .folder-back-flap {
+  background-color: hsl(var(--muted));
+  border-color: hsl(var(--border));
+  box-shadow: none;
+}
+
 .folder-tab {
   position: relative;
   z-index: 3;
@@ -378,7 +553,6 @@ a.bg-primary:hover {
   pointer-events: none;
 }
 
-/* Front face of the manila project folder */
 .folder-body {
   position: relative;
   z-index: 2;
@@ -410,12 +584,17 @@ a.bg-primary:hover {
   );
 }
 
-/* Subtle horizontal folder score/crease line inside top of front pocket */
+:root[data-ui="kraken"] .folder-tab,
+:root[data-ui="kraken"] .folder-body {
+  background-image: none;
+  border-color: hsl(var(--border));
+}
+
 .folder-crease {
   border-top: 1px solid hsla(var(--border) / 0.28);
 }
 
-/* Deep Plum Manila Folder variant (keeps #2d1f3d & #e8b4c8 accent card look) */
+/* Deep Plum Manila Folder variant (follows Kraken contrast when Kraken UI is active) */
 .folder-shell-plum .folder-back-flap {
   background-color: #211530;
   border-color: rgba(232, 180, 200, 0.24);
@@ -447,23 +626,96 @@ a.bg-primary:hover {
     0 16px 36px -14px rgba(24, 14, 36, 0.45);
 }
 
+:root[data-ui="kraken"] .folder-shell-plum .folder-back-flap {
+  background-color: hsl(var(--secondary));
+  border-color: hsl(var(--border));
+}
+
+:root[data-ui="kraken"] .folder-shell-plum .folder-tab,
+:root[data-ui="kraken"] .folder-shell-plum .folder-tab::after,
+:root[data-ui="kraken"] .folder-shell-plum .folder-body {
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+  background-image: none;
+  box-shadow: var(--glass-drop-shadow);
+}
+
 .knitted-dot-mesh {
   background-image: radial-gradient(hsla(var(--foreground) / 0.09) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
+:root[data-ui="kraken"] .knitted-dot-mesh {
+  background-image: radial-gradient(hsla(var(--foreground) / 0.14) 1px, transparent 1px);
+}
+
+/* Squirrel yarn-play loading animations */
+@keyframes squirrel-paw-bat {
+  0%, 100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  35% {
+    transform: rotate(-18deg) translate(-2px, -3px);
+  }
+  60% {
+    transform: rotate(12deg) translate(3px, 2px);
+  }
+}
+
+@keyframes yarn-ball-bob {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  45% {
+    transform: translate(5px, -6px) rotate(14deg);
+  }
+  70% {
+    transform: translate(2px, 1px) rotate(-6deg);
+  }
+}
+
+@keyframes squirrel-tail-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+
+.squirrel-paw-animate {
+  transform-origin: 96px 88px;
+  animation: squirrel-paw-bat 1.35s ease-in-out infinite;
+}
+
+.yarn-ball-animate {
+  transform-origin: 146px 108px;
+  animation: yarn-ball-bob 1.35s ease-in-out infinite;
+}
+
+.squirrel-tail-animate {
+  transform-origin: 58px 104px;
+  animation: squirrel-tail-sway 2.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glossy-card,
   .glossy-primary,
+  .folder-shell,
+  .squirrel-paw-animate,
+  .yarn-ball-animate,
+  .squirrel-tail-animate,
   * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation: none !important;
   }
 }
 
 /* ============================================================================
    SECTION 3: SCOPED MARKDOWN POST STYLES (.prose-fibre)
-   (Inherits exact brand typography, weights, tracking & Day/Night tokens.)
+   (Inherits exact brand / Kraken typography, weights, tracking & Day/Night tokens.)
    ============================================================================ */
 
 .prose-fibre {
@@ -632,6 +884,19 @@ a.bg-primary:hover {
   font-size: 0.875rem;
   line-height: 1.65;
   overflow-x: auto;
+}
+
+:root[data-ui="kraken"] .prose-fibre pre {
+  background-color: #0d0d0d;
+  color: #ffffff;
+  border-color: hsl(var(--border));
+  box-shadow: none;
+}
+
+:root[data-ui="kraken"].dark .prose-fibre pre {
+  background-color: #020a04;
+  color: #00ff41;
+  border-color: hsl(var(--border));
 }
 
 .prose-fibre table {

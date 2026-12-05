@@ -25,7 +25,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onBack }) => {
 
         <header className="mt-7 max-w-2xl">
           <div className="font-mono text-xs font-semibold text-muted-foreground tracking-wide mb-3">
-            Project Fibre · Studio Companion Tools
+            Project Fibre: Blog · Studio Companion Tools
           </div>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground">
             App Resources

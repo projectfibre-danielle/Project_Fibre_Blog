@@ -3,7 +3,7 @@ import postsData from './posts.json';
 
 export const DEFAULT_AUTHOR: AuthorProfile = {
   name: 'Danielle',
-  role: 'Founder of Project Fibre · Weaver, Spinner, Knitter, Crocheter, Cross Stitcher & Embroiderer',
+  role: 'Founder of Project Fibre: Blog · Weaver, Spinner, Knitter, Crocheter, Cross Stitcher & Embroiderer',
 };
 
 const VALID_CATEGORIES: CraftCategory[] = [
@@ -16,6 +16,60 @@ const VALID_CATEGORIES: CraftCategory[] = [
   'Natural Dye',
   'Pattern Notes',
 ];
+
+function stripMarkdownAndHtml(raw: string): string {
+  if (typeof raw !== 'string' || !raw.trim()) return '';
+  return raw
+    .replace(/\[\[\s*(?:interactive-draft|weaving-draft)\s*\]\]/gi, ' ')
+    .replace(/\{\{\s*(?:interactive-draft|weaving-draft)\s*\}\}/gi, ' ')
+    .replace(/<interactive-draft[^>]*>[\s\S]*?<\/interactive-draft>/gi, ' ')
+    .replace(/<iframe[\s\S]*?<\/iframe>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+    .replace(/\$([^$\n]+)\$/g, '$1')
+    .replace(/\[!(?:NOTE|TIP|WARNING|CAUTION|IMPORTANT)\]/gi, ' ')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^>\s?/gm, '')
+    .replace(/^[-*_]{3,}\s*$/gm, ' ')
+    .replace(/[*_~]+/g, '')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isSafeThumbnailUrl(url: string): boolean {
+  const trimmed = url.trim();
+  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith('/');
+}
+
+function extractFirstImageFromMarkdown(raw: string): string | undefined {
+  if (typeof raw !== 'string' || !raw.trim()) return undefined;
+
+  const mdImgRegex = /!\[[^\]]*\]\(\s*([^)\s]+)(?:\s+"[^"]*")?\s*\)/g;
+  const htmlImgRegex = /<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;
+
+  const mdMatch = mdImgRegex.exec(raw);
+  const htmlMatch = htmlImgRegex.exec(raw);
+
+  if (mdMatch && htmlMatch) {
+    const chosen = mdMatch.index <= htmlMatch.index ? mdMatch[1] : htmlMatch[1];
+    return isSafeThumbnailUrl(chosen) ? chosen.trim() : undefined;
+  }
+  if (mdMatch && isSafeThumbnailUrl(mdMatch[1])) {
+    return mdMatch[1].trim();
+  }
+  if (htmlMatch && isSafeThumbnailUrl(htmlMatch[1])) {
+    return htmlMatch[1].trim();
+  }
+  return undefined;
+}
 
 function normalizeCategory(rawCategory: unknown): CraftCategory {
   if (typeof rawCategory === 'string' && rawCategory.trim()) {
@@ -139,16 +193,11 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
       ? record.description
       : '';
 
-  const excerpt = rawExcerpt.trim()
-    ? rawExcerpt.trim()
-    : markdownBody
-    ? markdownBody
-        .replace(/\[\[\s*(?:interactive-draft|weaving-draft)\s*\]\]/gi, '')
-        .replace(/<interactive-draft[^>]*>[\s\S]*?<\/interactive-draft>/gi, '')
-        .replace(/[#*_>`-]/g, '')
-        .trim()
-        .slice(0, 160)
-    : '';
+  const cleanedExplicit = stripMarkdownAndHtml(rawExcerpt);
+  const cleanedBody = stripMarkdownAndHtml(markdownBody);
+  const sourceText = cleanedExplicit || cleanedBody;
+  const excerpt =
+    sourceText.length > 220 ? `${sourceText.slice(0, 217).trimEnd()}...` : sourceText;
 
   const rawDateCandidate =
     typeof record.isoDate === 'string' && record.isoDate.trim()
@@ -192,6 +241,8 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
       ? record.image.trim()
       : undefined;
 
+  const thumbnailImage = coverImage || extractFirstImageFromMarkdown(markdownBody);
+
   return {
     id,
     slug,
@@ -203,6 +254,7 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
     readTimeMinutes: parsedReadTime,
     author: normalizeAuthor(record.author),
     coverImage,
+    thumbnailImage,
     coverCaption:
       typeof record.coverCaption === 'string' && record.coverCaption.trim()
         ? record.coverCaption.trim()

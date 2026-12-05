@@ -5,6 +5,7 @@ interface ResilientImageProps {
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  hideOnError?: boolean;
 }
 
 export const ResilientImage: React.FC<ResilientImageProps> = ({
@@ -12,13 +13,17 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   alt,
   className = '',
   fallbackLabel,
+  hideOnError = false,
 }) => {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
+    if (hideOnError) {
+      return null;
+    }
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#f7f3ed] border border-[#f2e7eb] text-[#685879] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-muted border border-border text-muted-foreground p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -39,7 +44,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
           <path d="M5.6 15.5c4.2-1.8 8.6-1.8 12.8 0" />
           <path d="M12 3c-2.2 4-2.2 14 0 18" />
         </svg>
-        <span className="font-display text-sm font-semibold text-[#2d1f3d]">
+        <span className="font-heading text-sm text-foreground">
           {fallbackLabel || alt}
         </span>
       </div>

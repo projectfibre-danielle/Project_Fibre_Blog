@@ -55,7 +55,9 @@ export const PostReader: React.FC<PostReaderProps> = ({
       ? post.author.name.trim()
       : 'Danielle';
   const authorRole =
-    typeof post.author?.role === 'string' ? post.author.role : '';
+    typeof post.author?.role === 'string' && post.author.role.trim()
+      ? post.author.role.trim()
+      : 'Founder of Project Fibre: Blog · Weaver, Spinner, Knitter, Crocheter, Cross Stitcher & Embroiderer';
 
   const currentIdx = allPosts.findIndex((p) => p.id === post.id);
   const prevPost = currentIdx > 0 ? allPosts[currentIdx - 1] : null;
@@ -102,7 +104,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
         </div>
       </div>
 
-      {/* Editorial Essay Header */}
+      {/* Editorial Essay Header (Author blurb moved below post body) */}
       <header className="max-w-[920px] mx-auto px-4 sm:px-6 text-center pt-4 pb-10">
         <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-mono tracking-wider text-muted-foreground mb-4">
           <span>{post.category}</span>
@@ -127,38 +129,12 @@ export const PostReader: React.FC<PostReaderProps> = ({
             {safeExcerpt}
           </p>
         )}
-
-        <div className="mt-7 inline-flex items-center gap-3 text-left px-4 py-2 rounded-full glossy-card">
-          {post.author?.avatar ? (
-            <ResilientImage
-              src={post.author.avatar}
-              alt={authorName}
-              className="w-10 h-10 rounded-full object-cover border border-border/60"
-            />
-          ) : (
-            <div
-              className="w-10 h-10 rounded-full glossy-primary flex items-center justify-center font-heading text-base"
-              aria-hidden="true"
-            >
-              {authorName.charAt(0).toUpperCase()}
-            </div>
-          )}
-          <div className="pr-2">
-            <div className="text-sm font-semibold text-foreground">
-              {authorName}
-            </div>
-            <div className="text-xs text-muted-foreground">{authorRole}</div>
-          </div>
-        </div>
       </header>
 
       {/* Cover Media inside Manila Folder */}
       {post.coverImage && (
         <figure className="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-12 mb-12">
-          <FolderCard
-            tabLabel="Studio Plate"
-            bodyClassName="overflow-hidden"
-          >
+          <FolderCard tabLabel="Studio Plate" bodyClassName="overflow-hidden">
             <ResilientImage
               src={post.coverImage}
               alt={safeTitle}
@@ -188,10 +164,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
 
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
             {safeSpecs.length > 0 && (
-              <FolderCard
-                tabLabel="Loom & Gauge Specs"
-                bodyClassName="p-6"
-              >
+              <FolderCard tabLabel="Loom & Gauge Specs" bodyClassName="p-6">
                 <dl className="divide-y divide-border/45">
                   {safeSpecs.map((spec) => (
                     <div
@@ -211,10 +184,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
             )}
 
             {post.butterTip && (
-              <FolderCard
-                tabLabel="Atelier Pattern Note"
-                bodyClassName="p-6"
-              >
+              <FolderCard tabLabel="Atelier Pattern Note" bodyClassName="p-6">
                 <p className="text-sm leading-relaxed text-card-foreground">
                   {post.butterTip}
                 </p>
@@ -222,10 +192,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
             )}
 
             {post.sageCheck && (
-              <FolderCard
-                tabLabel="Gauge & Fibre Check"
-                bodyClassName="p-6"
-              >
+              <FolderCard tabLabel="Gauge & Fibre Check" bodyClassName="p-6">
                 <p className="text-sm leading-relaxed text-card-foreground">
                   {post.sageCheck}
                 </p>
@@ -246,8 +213,47 @@ export const PostReader: React.FC<PostReaderProps> = ({
         </div>
       )}
 
+      {/* Author Blurb moved to bottom of blog post content, right above comments */}
+      <section
+        aria-label="About the author"
+        className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 mt-12"
+      >
+        <FolderCard
+          tabLabel="Author Bio"
+          bodyClassName="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-5"
+        >
+          {post.author?.avatar ? (
+            <ResilientImage
+              src={post.author.avatar}
+              alt={authorName}
+              className="w-14 h-14 rounded-full object-cover border border-border/60 shrink-0"
+            />
+          ) : (
+            <div
+              className="w-14 h-14 rounded-full glossy-primary flex items-center justify-center font-heading text-xl shrink-0"
+              aria-hidden="true"
+            >
+              {authorName.charAt(0).toUpperCase()}
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <div className="font-heading text-xl text-foreground">
+              {authorName}
+            </div>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {authorRole}
+            </p>
+          </div>
+        </FolderCard>
+      </section>
+
       {/* Reader Comments via Giscus (GitHub Discussions) */}
-      <GiscusComments key={post.slug || post.id} slug={post.slug || post.id} title={safeTitle} />
+      <GiscusComments
+        key={post.slug || post.id}
+        slug={post.slug || post.id}
+        title={safeTitle}
+      />
 
       {/* Previous / Next Essay Manila Folder Navigation */}
       <nav

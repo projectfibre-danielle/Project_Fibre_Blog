@@ -357,7 +357,7 @@ export const InteractiveWeavingDraft: React.FC = () => {
                           aria-label={`Tie-up shaft ${shaft}, treadle ${treadle}${
                             isTied ? ', tied' : ''
                           }`}
-                          className={`w-4 h-4 sm:w-[18px] sm:h-[18px] flex items-center justify-center font-mono text-[10px] font-bold transition-colors cursor-pointer ${cellBorder} ${
+                          className={`w-4 h-4 sm:w-[18px] sm:h-[18px] flex items-center justify-center transition-colors cursor-pointer ${cellBorder} ${
                             isTied
                               ? 'draft-cell-tieup'
                               : isRowActive || isColActive
@@ -368,9 +368,7 @@ export const InteractiveWeavingDraft: React.FC = () => {
                               ? 'ring-2 ring-foreground/80 ring-inset'
                               : ''
                           }`}
-                        >
-                          {isTied ? '×' : ''}
-                        </button>
+                        />
                       );
                     })}
                   </div>

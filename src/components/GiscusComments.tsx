@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MessageSquare } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { FolderCard } from './FolderCard';
+import { SquirrelLoading } from './SquirrelIllustrations';
 
 export const GISCUS_CONFIG = {
   repo: 'projectfibre-danielle/Project_Fibre_Blog',
@@ -20,6 +21,7 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
   title,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const { isNight } = useTheme();
   const giscusTheme = isNight ? 'transparent_dark' : 'light';
 
@@ -36,7 +38,12 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
 
     container.innerHTML = '';
 
-    if (!isConfigured) return;
+    if (!isConfigured) {
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
 
     const script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';
@@ -56,9 +63,24 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
     script.setAttribute('data-theme', giscusTheme);
     script.setAttribute('data-lang', 'en');
 
+    const observer = new MutationObserver(() => {
+      const iframe = container.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      if (iframe) {
+        iframe.addEventListener('load', () => setIsLoading(false), { once: true });
+        observer.disconnect();
+      }
+    });
+    observer.observe(container, { childList: true, subtree: true });
+
+    const fallbackTimer = window.setTimeout(() => {
+      setIsLoading(false);
+    }, 3500);
+
     container.appendChild(script);
 
     return () => {
+      window.clearTimeout(fallbackTimer);
+      observer.disconnect();
       container.innerHTML = '';
     };
   }, [discussionTerm, isConfigured]);
@@ -76,7 +98,7 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
   return (
     <section
       aria-label="Reader comments"
-      className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 mt-16"
+      className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 mt-12"
     >
       <FolderCard tabLabel="GitHub Discussions" bodyClassName="p-6 sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-border/50">
@@ -102,7 +124,12 @@ export const GiscusComments: React.FC<GiscusCommentsProps> = ({
         </div>
 
         {isConfigured ? (
-          <div ref={containerRef} className="giscus min-h-[140px]" />
+          <div className="relative min-h-[160px]">
+            {isLoading && (
+              <SquirrelLoading compact message="Fetching reader comments..." />
+            )}
+            <div ref={containerRef} className="giscus" />
+          </div>
         ) : (
           <div className="p-6 rounded-2xl bg-muted/60 border border-border/60 space-y-3">
             <div className="font-mono text-xs font-bold text-foreground uppercase tracking-wide">
