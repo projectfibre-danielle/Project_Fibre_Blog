@@ -5,7 +5,6 @@ import { useTheme } from '../context/ThemeContext';
 export type NavDestination =
   | 'all-posts'
   | 'weaving'
-  | 'handspun'
   | 'resources';
 
 interface HeaderProps {
@@ -20,7 +19,6 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
   const navItems: { id: NavDestination; label: string; href: string }[] = [
     { id: 'all-posts', label: 'Blog Posts', href: '#/' },
     { id: 'weaving', label: 'Weaving', href: '#/category/Weaving' },
-    { id: 'handspun', label: 'Handspun', href: '#/category/Handspun' },
   ];
 
   const handleNavClick = (
@@ -44,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
           Project Fibre: Blog
         </a>
 
-        {/* Zone 2: Clean single-line links (Knitwear removed) */}
+        {/* Zone 2: Clean single-line links */}
         <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
           {navItems.map((item) => {
             const isActive = activeNav === item.id;

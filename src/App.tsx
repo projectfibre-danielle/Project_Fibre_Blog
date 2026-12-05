@@ -201,12 +201,15 @@ export default function App() {
       if (!query) return true;
       const safeTitle = typeof post.title === 'string' ? post.title : '';
       const safeExcerpt = typeof post.excerpt === 'string' ? post.excerpt : '';
+      const safeDossier =
+        typeof post.dossierExcerpt === 'string' ? post.dossierExcerpt : '';
       const safeCategory = typeof post.category === 'string' ? post.category : '';
       const safeSpecs = Array.isArray(post.specs) ? post.specs : [];
       const safeTags = Array.isArray(post.tags) ? post.tags : [];
       return (
         safeTitle.toLowerCase().includes(query) ||
         safeExcerpt.toLowerCase().includes(query) ||
+        safeDossier.toLowerCase().includes(query) ||
         safeCategory.toLowerCase().includes(query) ||
         safeSpecs.some((s) => String(s?.value ?? '').toLowerCase().includes(query)) ||
         safeTags.some((t) => String(t ?? '').toLowerCase().includes(query))
@@ -267,17 +270,12 @@ export default function App() {
     }
     if (dest === 'weaving') {
       openCategoryPosts('Weaving');
-      return;
-    }
-    if (dest === 'handspun') {
-      openCategoryPosts('Handspun');
     }
   };
 
   const activeNav: NavDestination = useMemo(() => {
     if (route.type === 'resources') return 'resources';
     if (filterTab === 'Weaving') return 'weaving';
-    if (filterTab === 'Handspun') return 'handspun';
     return 'all-posts';
   }, [route.type, filterTab]);
 
@@ -408,8 +406,8 @@ export default function App() {
                             </button>
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm text-card-foreground/90 leading-relaxed line-clamp-3">
-                              {leadPost.excerpt}
+                            <p className="text-sm text-card-foreground/90 leading-relaxed">
+                              {leadPost.dossierExcerpt}
                             </p>
                           </div>
                         </div>
@@ -684,8 +682,8 @@ export default function App() {
                             </button>
                           </h3>
 
-                          <p className="mt-2.5 text-sm text-muted-foreground leading-relaxed line-clamp-3 flex-1">
-                            {post.excerpt}
+                          <p className="mt-2.5 text-sm text-muted-foreground leading-relaxed flex-1">
+                            {post.dossierExcerpt}
                           </p>
 
                           <div className="mt-5 pt-4 border-t border-border/45 flex items-center justify-between gap-3">
@@ -895,8 +893,8 @@ export default function App() {
                                 </button>
                               </h3>
 
-                              <p className="mt-1 text-sm text-muted-foreground line-clamp-3">
-                                {post.excerpt}
+                              <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                                {post.dossierExcerpt}
                               </p>
                             </div>
                           </div>

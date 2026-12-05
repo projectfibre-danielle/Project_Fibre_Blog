@@ -21,7 +21,13 @@ export const SquirrelLoading: React.FC<SquirrelLoadingProps> = ({
     >
       <svg
         viewBox="0 0 200 140"
-        className={compact ? 'w-36 h-24' : 'w-48 h-32 sm:w-56 sm:h-36'}
+        width="224"
+        height="144"
+        className={
+          compact
+            ? 'w-36 h-24 block shrink-0 overflow-visible'
+            : 'w-48 h-32 sm:w-56 sm:h-36 block shrink-0 overflow-visible'
+        }
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
@@ -32,7 +38,8 @@ export const SquirrelLoading: React.FC<SquirrelLoadingProps> = ({
           cy="122"
           rx="68"
           ry="7"
-          fill="hsl(var(--border) / 0.35)"
+          fill="hsl(var(--border))"
+          fillOpacity="0.35"
         />
 
         {/* Trailing yarn strand connecting squirrel paw to rolling yarn ball */}
@@ -54,7 +61,8 @@ export const SquirrelLoading: React.FC<SquirrelLoadingProps> = ({
           />
           <path
             d="M 38 68 C 38 56, 46 47, 55 46"
-            stroke="hsl(var(--foreground) / 0.45)"
+            stroke="hsl(var(--foreground))"
+            strokeOpacity="0.45"
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -71,7 +79,8 @@ export const SquirrelLoading: React.FC<SquirrelLoadingProps> = ({
         {/* Belly highlight */}
         <path
           d="M 79 80 C 88 84, 91 96, 88 109"
-          stroke="hsl(var(--primary) / 0.5)"
+          stroke="hsl(var(--primary))"
+          strokeOpacity="0.5"
           strokeWidth="2.5"
           strokeLinecap="round"
         />
@@ -194,7 +203,10 @@ export const NotFound404: React.FC<NotFound404Props> = ({ onReturnHome }) => {
           {/* Expressive illustration: Squirrel tangled in yarn threads */}
           <svg
             viewBox="0 0 280 170"
-            className="w-60 h-36 sm:w-72 sm:h-44"
+            width="288"
+            height="176"
+            role="img"
+            className="w-60 h-36 sm:w-72 sm:h-44 block shrink-0 overflow-visible"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-label="Illustration of a squirrel playfully tangled in yarn threads"
@@ -205,19 +217,22 @@ export const NotFound404: React.FC<NotFound404Props> = ({ onReturnHome }) => {
               cy="150"
               rx="105"
               ry="9"
-              fill="hsl(var(--border) / 0.35)"
+              fill="hsl(var(--border))"
+              fillOpacity="0.35"
             />
 
             {/* Back tangled loops of yarn */}
             <path
               d="M 44 134 C 32 104, 72 78, 96 106 C 118 132, 68 156, 52 128 C 38 104, 86 58, 138 78 C 176 92, 228 62, 238 104 C 246 136, 198 154, 184 128"
-              stroke="hsl(var(--primary) / 0.55)"
+              stroke="hsl(var(--primary))"
+              strokeOpacity="0.55"
               strokeWidth="2.8"
               strokeLinecap="round"
             />
             <path
               d="M 60 92 C 88 54, 152 46, 186 78 C 216 106, 250 132, 212 146"
-              stroke="hsl(var(--foreground) / 0.45)"
+              stroke="hsl(var(--foreground))"
+              strokeOpacity="0.45"
               strokeWidth="2.2"
               strokeDasharray="6 5"
               strokeLinecap="round"

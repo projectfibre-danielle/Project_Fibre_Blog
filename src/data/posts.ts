@@ -44,6 +44,61 @@ function stripMarkdownAndHtml(raw: string): string {
     .trim();
 }
 
+const ABBREVIATIONS = new Set([
+  'e.g',
+  'i.e',
+  'etc',
+  'vs',
+  'mr',
+  'mrs',
+  'ms',
+  'dr',
+  'prof',
+  'st',
+  'no',
+  'vol',
+  'fig',
+]);
+
+function extractFirstTwoSentences(rawMarkdown: string, fallbackSummary: string): string {
+  // Remove standalone Markdown heading lines before extracting opening prose sentences
+  const proseCandidate = stripMarkdownAndHtml(
+    rawMarkdown.replace(/^\s*#{1,6}\s+.*$/gm, ' ')
+  );
+  const prose = proseCandidate || stripMarkdownAndHtml(rawMarkdown) || fallbackSummary;
+  if (!prose) return '';
+
+  const terminatorRegex = /([.!?]+)(?:["')\]”’]*)(?=\s|$)/g;
+  let sentenceCount = 0;
+  let cutIndex = -1;
+  let match: RegExpExecArray | null;
+
+  while ((match = terminatorRegex.exec(prose)) !== null) {
+    const punct = match[1];
+    const endIdx = match.index + match[0].length;
+
+    if (punct === '.') {
+      const before = prose.slice(0, match.index);
+      const tokenMatch = before.match(/([A-Za-z.]+)$/);
+      const token = tokenMatch ? tokenMatch[1].toLowerCase() : '';
+      if (token && (ABBREVIATIONS.has(token) || /^[a-z](?:\.[a-z])+$/.test(token))) {
+        continue;
+      }
+    }
+
+    sentenceCount += 1;
+    cutIndex = endIdx;
+    if (sentenceCount >= 2) {
+      break;
+    }
+  }
+
+  const rawSlice = (cutIndex > 0 ? prose.slice(0, cutIndex) : prose).trim();
+  if (!rawSlice) return '';
+
+  return `${rawSlice.replace(/\.+$/, '').trimEnd()}...`;
+}
+
 function isSafeThumbnailUrl(url: string): boolean {
   const trimmed = url.trim();
   return /^https?:\/\//i.test(trimmed) || trimmed.startsWith('/');
@@ -198,6 +253,7 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
   const sourceText = cleanedExplicit || cleanedBody;
   const excerpt =
     sourceText.length > 220 ? `${sourceText.slice(0, 217).trimEnd()}...` : sourceText;
+  const dossierExcerpt = extractFirstTwoSentences(markdownBody, cleanedExplicit);
 
   const rawDateCandidate =
     typeof record.isoDate === 'string' && record.isoDate.trim()
@@ -248,6 +304,7 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
     slug,
     title,
     excerpt,
+    dossierExcerpt,
     category: normalizeCategory(record.category ?? record.type),
     publishedAt,
     isoDate: rawIsoDate,

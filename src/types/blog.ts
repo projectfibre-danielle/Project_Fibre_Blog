@@ -25,6 +25,7 @@ export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
+  dossierExcerpt: string;
   category: CraftCategory;
   publishedAt: string;
   isoDate: string;
