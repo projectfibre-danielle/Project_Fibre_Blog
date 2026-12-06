@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "katex/dist/katex.min.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -782,6 +783,14 @@ a.bg-primary:hover {
   color: hsl(var(--muted-foreground));
 }
 
+.prose-fibre h1 a,
+.prose-fibre h2 a,
+.prose-fibre h3 a,
+.prose-fibre h4 a {
+  font-weight: 400;
+  font-synthesis-weight: none;
+}
+
 .prose-fibre p {
   margin-top: 1rem;
   margin-bottom: 1rem;
@@ -796,6 +805,23 @@ a.bg-primary:hover {
 
 .prose-fibre em {
   font-style: italic;
+}
+
+.prose-fibre [style*="color"] strong,
+.prose-fibre [style*="color"] em,
+.prose-fibre [style*="color"] u,
+.prose-fibre [style*="color"] small {
+  color: inherit;
+}
+
+.prose-fibre small {
+  font-size: 0.72em;
+  line-height: 1.4;
+}
+
+.prose-fibre u {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .prose-fibre a {
@@ -818,10 +844,36 @@ a.bg-primary:hover {
   list-style-type: disc;
 }
 
+.prose-fibre ul ul {
+  margin: 0.35rem 0;
+  list-style-type: circle;
+}
+
+.prose-fibre ul ul ul {
+  list-style-type: square;
+}
+
 .prose-fibre ol {
   margin: 1.25rem 0;
   padding-left: 1.5rem;
   list-style-type: decimal;
+}
+
+.prose-fibre ol ol {
+  margin: 0.35rem 0;
+  list-style-type: lower-alpha;
+}
+
+.prose-fibre ol ol ol {
+  list-style-type: lower-roman;
+}
+
+.prose-fibre [style*="text-align: center"] ul,
+.prose-fibre [style*="text-align: center"] ol,
+.prose-fibre [style*="text-align: right"] ul,
+.prose-fibre [style*="text-align: right"] ol {
+  list-style-position: inside;
+  padding-left: 0;
 }
 
 .prose-fibre li {

@@ -1,12 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
-import { AlertOctagon, AlertTriangle, Info, Lightbulb } from 'lucide-react';
-import 'katex/dist/katex.min.css';
+import { AlertOctagon, AlertTriangle, ImageOff, Info, Lightbulb } from 'lucide-react';
 import { InteractiveWeavingDraft } from './InteractiveWeavingDraft';
 
 interface MarkdownRendererProps {
@@ -98,6 +97,10 @@ const ALLOWED_TEXT_ALIGN = new Set(['left', 'center', 'right', 'justify']);
 const SAFE_COLOR_REGEX =
   /^(#[0-9a-fA-F]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(0|1|0?\.\d+)\s*\)|[a-zA-Z]{3,20})$/;
 const ALLOWED_DECORATION = new Set(['none', 'underline', 'line-through', 'overline']);
+const SAFE_LENGTH_REGEX =
+  /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|em|rem|%|ch|ex)$|^0$/i;
+const SAFE_FONT_SIZE_REGEX =
+  /^(?:(?:\d+(?:\.\d+)?|\.\d+)(?:px|em|rem|%)|xx-small|x-small|small|smaller|medium|large|larger|x-large|xx-large)$/i;
 
 function sanitizeInlineStyle(rawStyle: unknown): React.CSSProperties | undefined {
   if (rawStyle && typeof rawStyle === 'object' && !Array.isArray(rawStyle)) {
@@ -106,11 +109,23 @@ function sanitizeInlineStyle(rawStyle: unknown): React.CSSProperties | undefined
     if (typeof styleObj.textAlign === 'string' && ALLOWED_TEXT_ALIGN.has(styleObj.textAlign.trim().toLowerCase())) {
       clean.textAlign = styleObj.textAlign.trim().toLowerCase() as React.CSSProperties['textAlign'];
     }
+    if (typeof styleObj.textIndent === 'string' && SAFE_LENGTH_REGEX.test(styleObj.textIndent.trim())) {
+      clean.textIndent = styleObj.textIndent.trim();
+    }
+    if (typeof styleObj.paddingLeft === 'string' && SAFE_LENGTH_REGEX.test(styleObj.paddingLeft.trim())) {
+      clean.paddingLeft = styleObj.paddingLeft.trim();
+    }
+    if (typeof styleObj.paddingRight === 'string' && SAFE_LENGTH_REGEX.test(styleObj.paddingRight.trim())) {
+      clean.paddingRight = styleObj.paddingRight.trim();
+    }
     if (typeof styleObj.color === 'string' && SAFE_COLOR_REGEX.test(styleObj.color.trim())) {
       clean.color = styleObj.color.trim();
     }
     if (typeof styleObj.textDecoration === 'string' && ALLOWED_DECORATION.has(styleObj.textDecoration.trim().toLowerCase())) {
       clean.textDecoration = styleObj.textDecoration.trim().toLowerCase();
+    }
+    if (typeof styleObj.fontSize === 'string' && SAFE_FONT_SIZE_REGEX.test(styleObj.fontSize.trim())) {
+      clean.fontSize = styleObj.fontSize.trim();
     }
     return Object.keys(clean).length > 0 ? clean : undefined;
   }
@@ -126,10 +141,18 @@ function sanitizeInlineStyle(rawStyle: unknown): React.CSSProperties | undefined
     if (!val) continue;
     if (prop === 'text-align' && ALLOWED_TEXT_ALIGN.has(val.toLowerCase())) {
       clean.textAlign = val.toLowerCase() as React.CSSProperties['textAlign'];
+    } else if (prop === 'text-indent' && SAFE_LENGTH_REGEX.test(val)) {
+      clean.textIndent = val;
+    } else if (prop === 'padding-left' && SAFE_LENGTH_REGEX.test(val)) {
+      clean.paddingLeft = val;
+    } else if (prop === 'padding-right' && SAFE_LENGTH_REGEX.test(val)) {
+      clean.paddingRight = val;
     } else if (prop === 'color' && SAFE_COLOR_REGEX.test(val)) {
       clean.color = val;
     } else if (prop === 'text-decoration' && ALLOWED_DECORATION.has(val.toLowerCase())) {
       clean.textDecoration = val.toLowerCase();
+    } else if (prop === 'font-size' && SAFE_FONT_SIZE_REGEX.test(val)) {
+      clean.fontSize = val;
     }
   }
   return Object.keys(clean).length > 0 ? clean : undefined;
@@ -163,6 +186,16 @@ function rehypeSafeInlineStyles() {
   };
 }
 
+function isSafeMediaUrl(src: unknown): src is string {
+  if (typeof src !== 'string') return false;
+  const trimmed = src.trim();
+  if (!trimmed) return false;
+  return (
+    /^https?:\/\//i.test(trimmed) ||
+    (trimmed.startsWith('/') && !trimmed.startsWith('//'))
+  );
+}
+
 function isAllowedIframeSrc(src: unknown): src is string {
   if (typeof src !== 'string') return false;
   try {
@@ -186,8 +219,12 @@ const SANITIZE_SCHEMA = {
   tagNames: [
     ...(defaultSchema.tagNames || []),
     'iframe',
+    'video',
+    'source',
     'div',
     'span',
+    'small',
+    'u',
     'interactive-draft',
   ],
   attributes: {
@@ -203,15 +240,25 @@ const SANITIZE_SCHEMA = {
     ],
     span: [...(defaultSchema.attributes?.span || []), 'style', 'className'],
     p: [...(defaultSchema.attributes?.p || []), 'style'],
+    small: ['style'],
+    u: ['style'],
+    h1: [...(defaultSchema.attributes?.h1 || []), 'style'],
+    h2: [...(defaultSchema.attributes?.h2 || []), 'style'],
+    h3: [...(defaultSchema.attributes?.h3 || []), 'style'],
+    h4: [...(defaultSchema.attributes?.h4 || []), 'style'],
+    ul: [...(defaultSchema.attributes?.ul || []), 'style'],
+    ol: [...(defaultSchema.attributes?.ol || []), 'style'],
+    li: [...(defaultSchema.attributes?.li || []), 'style'],
+    blockquote: [
+      ...(defaultSchema.attributes?.blockquote || []),
+      'style',
+      'dataCallout',
+      'data-callout',
+    ],
     'interactive-draft': ['dataDraft', 'data-draft'],
     code: [
       ...(defaultSchema.attributes?.code || []),
       ['className', 'language-math', 'math-inline', 'math-display'],
-    ],
-    blockquote: [
-      ...(defaultSchema.attributes?.blockquote || []),
-      'dataCallout',
-      'data-callout',
     ],
     iframe: [
       'src',
@@ -224,10 +271,28 @@ const SANITIZE_SCHEMA = {
       'frameBorder',
       'frameborder',
     ],
+    video: [
+      'src',
+      'title',
+      'controls',
+      'autoPlay',
+      'autoplay',
+      'muted',
+      'loop',
+      'playsInline',
+      'playsinline',
+      'poster',
+      'preload',
+      'width',
+      'height',
+      'style',
+    ],
+    source: ['src', 'type'],
   },
   protocols: {
     ...defaultSchema.protocols,
     src: ['https', 'http'],
+    poster: ['https', 'http'],
   },
 };
 
@@ -277,6 +342,42 @@ const CALLOUT_STYLES: Record<
   },
 };
 
+const PreviewImage: React.FC<{
+  src?: string;
+  alt?: string;
+  imgProps?: React.ImgHTMLAttributes<HTMLImageElement>;
+}> = ({ src, alt, imgProps }) => {
+  const [failed, setFailed] = useState(false);
+  const label = typeof alt === 'string' && alt.trim() ? alt.trim() : '';
+
+  if (!isSafeMediaUrl(src) || failed) {
+    return (
+      <span className="my-5 flex items-center justify-center gap-2 rounded-2xl border border-border/65 bg-muted px-4 py-8 text-xs text-muted-foreground">
+        <ImageOff className="h-4 w-4 shrink-0" />
+        <span>{label || 'Image preview unavailable'}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="block my-6">
+      <img
+        {...imgProps}
+        src={src.trim()}
+        alt={label || 'Article illustration'}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="mx-auto max-h-[480px] max-w-full h-auto rounded-2xl border border-border/60 shadow-sm object-contain"
+      />
+      {label && label !== 'Image' && label !== 'Article illustration' && (
+        <span className="block mt-2 text-xs text-muted-foreground text-center">
+          {label}
+        </span>
+      )}
+    </span>
+  );
+};
+
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
   const safeContent = typeof content === 'string' ? content : '';
 
@@ -288,7 +389,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
           rehypeRaw,
           [rehypeSanitize, SANITIZE_SCHEMA],
           rehypeSafeInlineStyles,
-          rehypeKatex,
+          [rehypeKatex, { throwOnError: false, strict: false }],
         ]}
         components={{
           // Interactive weaving draft embed via [[interactive-draft]] or <interactive-draft />
@@ -325,61 +426,114 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
               {children}
             </h4>
           ),
-          a: ({ href, children, ...props }) => {
+          a: ({ href, children, onClick, ...props }) => {
             const safeHref =
               typeof href === 'string' &&
               (/^https?:\/\//i.test(href) || href.startsWith('#') || href.startsWith('/'))
                 ? href
                 : '#';
-            const external = safeHref.startsWith('http');
+            const sameBlogHashMatch = safeHref.match(
+              /^https?:\/\/blog\.projectfibre\.com\/(#\/.*)$/i
+            );
+            const isInternal = Boolean(sameBlogHashMatch) || safeHref.startsWith('#');
+            const external = safeHref.startsWith('http') && !sameBlogHashMatch;
+
             return (
               <a
                 {...props}
-                href={safeHref}
+                href={sameBlogHashMatch ? sameBlogHashMatch[1] : safeHref}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
+                onClick={(e) => {
+                  onClick?.(e);
+                  if (sameBlogHashMatch && !e.defaultPrevented) {
+                    e.preventDefault();
+                    window.location.hash = sameBlogHashMatch[1];
+                  } else if (isInternal && safeHref.startsWith('#') && !e.defaultPrevented) {
+                    window.location.hash = safeHref;
+                  }
+                }}
               >
                 {children}
               </a>
             );
           },
-          img: ({ src, alt, ...props }) => {
-            if (typeof src !== 'string' || !/^https?:\/\//i.test(src)) {
-              return null;
-            }
-            return (
-              <span className="block my-6">
-                <img
-                  {...props}
-                  src={src}
-                  alt={typeof alt === 'string' ? alt : 'Article illustration'}
-                  referrerPolicy="no-referrer"
-                  className="max-w-full h-auto rounded-2xl border border-border/60 shadow-sm"
-                />
-              </span>
-            );
-          },
+          img: ({ src, alt, ...props }) => (
+            <PreviewImage src={src} alt={alt} imgProps={props} />
+          ),
           iframe: ({ src, title, width, height }) => {
             if (!isAllowedIframeSrc(src)) {
               return null;
             }
             const parsedHeight =
               typeof height === 'string' || typeof height === 'number'
-                ? Number(height) || 400
-                : 400;
+                ? Number(height)
+                : 0;
+            const safeTitle =
+              typeof title === 'string' && title.trim()
+                ? title.trim()
+                : 'Embedded video';
             return (
-              <div className="my-6 overflow-hidden rounded-2xl border border-border/70 bg-[#2d1f3d] shadow-md">
-                <iframe
-                  src={src}
-                  title={typeof title === 'string' && title ? title : 'Embedded video'}
-                  width={width || '100%'}
-                  height={Math.min(Math.max(parsedHeight, 200), 720)}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full block border-0"
-                />
+              <div className="my-6">
+                <div
+                  className={
+                    parsedHeight > 0
+                      ? 'overflow-hidden rounded-2xl border border-border/70 bg-black shadow-md'
+                      : 'aspect-video w-full overflow-hidden rounded-2xl border border-border/70 bg-black shadow-md'
+                  }
+                >
+                  <iframe
+                    src={src}
+                    title={safeTitle}
+                    width={width || '100%'}
+                    height={
+                      parsedHeight > 0
+                        ? Math.min(Math.max(parsedHeight, 200), 720)
+                        : undefined
+                    }
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="h-full w-full block border-0"
+                  />
+                </div>
+                {safeTitle !== 'Embedded video' && (
+                  <p className="mt-2 text-center text-xs text-muted-foreground">
+                    {safeTitle}
+                  </p>
+                )}
               </div>
             );
+          },
+          video: ({ src, title, poster, children, ...props }) => {
+            const safeSrc = isSafeMediaUrl(src) ? src.trim() : undefined;
+            const safePoster = isSafeMediaUrl(poster) ? poster.trim() : undefined;
+            if (!safeSrc && !children) {
+              return null;
+            }
+            const safeTitle =
+              typeof title === 'string' && title.trim() ? title.trim() : '';
+            return (
+              <div className="my-6">
+                <video
+                  {...props}
+                  controls
+                  src={safeSrc}
+                  poster={safePoster}
+                  className="w-full rounded-2xl border border-border/70 bg-black shadow-md"
+                >
+                  {children}
+                </video>
+                {safeTitle && safeTitle !== 'Embedded video' && (
+                  <p className="mt-2 text-center text-xs text-muted-foreground">
+                    {safeTitle}
+                  </p>
+                )}
+              </div>
+            );
+          },
+          source: ({ src, type }) => {
+            if (!isSafeMediaUrl(src)) return null;
+            return <source src={src.trim()} type={type} />;
           },
           blockquote: ({ children, ...props }) => {
             const rawCallout = (props as Record<string, unknown>)['data-callout'];
@@ -387,8 +541,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
               const style = CALLOUT_STYLES[rawCallout as CalloutType];
               const Icon = style.Icon;
               return (
-                <div
-                  role="note"
+                <aside
+                  aria-label={style.label}
                   data-callout={rawCallout}
                   className={`my-6 p-5 sm:p-6 rounded-2xl border backdrop-blur-sm ${style.container}`}
                 >
@@ -401,7 +555,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                   <div className="text-[15px] leading-relaxed [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
                     {children}
                   </div>
-                </div>
+                </aside>
               );
             }
 

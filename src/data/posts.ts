@@ -24,6 +24,7 @@ function stripMarkdownAndHtml(raw: string): string {
     .replace(/\{\{\s*(?:interactive-draft|weaving-draft)\s*\}\}/gi, ' ')
     .replace(/<interactive-draft[^>]*>[\s\S]*?<\/interactive-draft>/gi, ' ')
     .replace(/<iframe[\s\S]*?<\/iframe>/gi, ' ')
+    .replace(/<video[\s\S]*?<\/video>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
