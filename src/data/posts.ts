@@ -3,7 +3,7 @@ import postsData from './posts.json';
 
 export const DEFAULT_AUTHOR: AuthorProfile = {
   name: 'Danielle',
-  role: 'Founder of Project Fibre: Blog · Weaver, Spinner, Knitter, Crocheter, Cross Stitcher & Embroiderer',
+  role: 'Founder of Project Fibre: Blog · Weaver, Spinner, Knitter, Crocheter, Cross Stitcher, Needlepointer, Tambour Crocheter, Embroiderer & Bead Weaver',
 };
 
 const VALID_CATEGORIES: CraftCategory[] = [

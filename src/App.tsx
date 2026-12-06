@@ -44,16 +44,39 @@ const STORAGE_SAVED_KEY = 'project_fibre_saved_ids_v1';
 const SITE_DESCRIPTION =
   'Project Fibre: Blog is a fibre arts blog dedicated to all things fibre and equipping fibre artists with good resources and apps to make all things fibre easier and more enjoyable.';
 
-const CRAFT_CATEGORIES: CraftCategory[] = [
-  'Weaving',
-  'Handspun',
-  'Knitwear',
-  'Crochet',
-  'Cross Stitch',
-  'Embroidery',
-  'Natural Dye',
-  'Pattern Notes',
-];
+function formatTopicLabel(raw: string): string {
+  return raw
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+const ACTIVE_POST_TOPICS: string[] = (() => {
+  const seen = new Map<string, string>();
+  const addTopic = (raw?: string) => {
+    if (typeof raw !== 'string') return;
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) {
+      seen.set(key, formatTopicLabel(trimmed));
+    }
+  };
+  for (const post of INITIAL_POSTS) {
+    addTopic(post.category);
+    if (Array.isArray(post.tags)) {
+      for (const tag of post.tags) {
+        addTopic(tag);
+      }
+    }
+  }
+  return Array.from(seen.values());
+})();
+
+function findMatchingTopic(raw: string): string | undefined {
+  const normalized = raw.trim().toLowerCase();
+  if (!normalized) return undefined;
+  return ACTIVE_POST_TOPICS.find((t) => t.toLowerCase() === normalized);
+}
 
 function isUnknownPathname(): boolean {
   if (typeof window === 'undefined') return false;
@@ -90,11 +113,10 @@ function parseHashRoute(): { route: RouteView; category?: CraftCategory } {
     };
   }
   if (hash.startsWith('#/category/')) {
-    const rawCat = decodeURIComponent(
-      hash.slice('#/category/'.length)
-    ) as CraftCategory;
-    if (CRAFT_CATEGORIES.includes(rawCat)) {
-      return { route: { type: 'home' }, category: rawCat };
+    const rawCat = decodeURIComponent(hash.slice('#/category/'.length));
+    const matchedTopic = findMatchingTopic(rawCat);
+    if (matchedTopic) {
+      return { route: { type: 'home' }, category: matchedTopic };
     }
     return { route: { type: 'not-found' } };
   }
@@ -191,12 +213,17 @@ export default function App() {
       if (filterTab === 'Saved' && !savedIds.includes(post.id)) {
         return false;
       }
-      if (
-        filterTab !== 'All' &&
-        filterTab !== 'Saved' &&
-        post.category !== filterTab
-      ) {
-        return false;
+      if (filterTab !== 'All' && filterTab !== 'Saved') {
+        const target = String(filterTab).trim().toLowerCase();
+        const matchesCategory =
+          typeof post.category === 'string' &&
+          post.category.trim().toLowerCase() === target;
+        const matchesTag =
+          Array.isArray(post.tags) &&
+          post.tags.some((t) => String(t).trim().toLowerCase() === target);
+        if (!matchesCategory && !matchesTag) {
+          return false;
+        }
       }
       if (!query) return true;
       const safeTitle = typeof post.title === 'string' ? post.title : '';
@@ -279,23 +306,7 @@ export default function App() {
     return 'all-posts';
   }, [route.type, filterTab]);
 
-  const extraCategories = useMemo(() => {
-    const known = new Set<string>(CRAFT_CATEGORIES);
-    const extras: string[] = [];
-    for (const p of allPosts) {
-      if (p.category && !known.has(p.category) && !extras.includes(p.category)) {
-        extras.push(p.category);
-      }
-    }
-    return extras;
-  }, [allPosts]);
-
-  const filterTabs: FilterTab[] = [
-    'All',
-    ...CRAFT_CATEGORIES,
-    ...extraCategories,
-    'Saved',
-  ];
+  const filterTabs: FilterTab[] = ['All', ...ACTIVE_POST_TOPICS, 'Saved'];
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-foreground font-body">
@@ -574,10 +585,11 @@ export default function App() {
 
                     <div className="px-2">
                       <div className="font-mono text-xs font-semibold text-muted-foreground">
-                        Craft Disciplines
+                        Topics &amp; Tags
                       </div>
                       <div className="mt-1 font-heading text-2xl text-foreground tabular-nums">
-                        {CRAFT_CATEGORIES.length} Types
+                        {ACTIVE_POST_TOPICS.length}{' '}
+                        {ACTIVE_POST_TOPICS.length === 1 ? 'Tag' : 'Tags'}
                       </div>
                     </div>
 
@@ -745,7 +757,7 @@ export default function App() {
                       Blog Posts by Type
                     </h2>
                     <p className="mt-1.5 text-sm text-muted-foreground">
-                      Browse posts across weaving, handspinning, knitwear, crochet, cross stitch, embroidery, natural dye, and pattern notes.
+                      Browse published posts by topic and craft tag.
                     </p>
                   </div>
 
@@ -955,7 +967,7 @@ export default function App() {
                   </h2>
 
                   <p className="text-base text-card-foreground/90 leading-relaxed max-w-2xl">
-                    Hi, I’m Danielle—founder of Project Fibre: Blog and a weaver, spinner, knitter, crocheter, cross stitcher, and embroiderer. Project Fibre: Blog is a fibre arts blog and online resource dedicated to all things fibre and equipping fibre artists with good apps to make all things fibre easier and more enjoyable.
+                    Hi, I’m Danielle—founder of Project Fibre: Blog and a weaver, spinner, knitter, crocheter, cross stitcher, needlepointer, tambour crocheter, embroiderer, and bead weaver. Project Fibre: Blog is a fibre arts blog and online resource dedicated to all things fibre and equipping fibre artists with good apps to make all things fibre easier and more enjoyable.
                   </p>
 
                   <div className="pt-2 flex flex-wrap items-center gap-3">

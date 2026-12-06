@@ -57,7 +57,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
   const authorRole =
     typeof post.author?.role === 'string' && post.author.role.trim()
       ? post.author.role.trim()
-      : 'Founder of Project Fibre: Blog · Weaver, Spinner, Knitter, Crocheter, Cross Stitcher & Embroiderer';
+      : 'Founder of Project Fibre: Blog · Weaver, Spinner, Knitter, Crocheter, Cross Stitcher, Needlepointer, Tambour Crocheter, Embroiderer & Bead Weaver';
 
   const currentIdx = allPosts.findIndex((p) => p.id === post.id);
   const prevPost = currentIdx > 0 ? allPosts[currentIdx - 1] : null;
