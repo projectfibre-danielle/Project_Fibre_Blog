@@ -32,7 +32,7 @@
   {
     "draftId": "4cdfbca3-1a25-4349-9611-fb50e3b49087",
     "activeDraftId": "4cdfbca3-1a25-4349-9611-fb50e3b49087",
-    "editingId": null,
+    "editingId": "740a9a2a-46d0-4b3d-b3d5-7966584bb320",
     "title": "How to Find EPI",
     "slug": "how-to-find-epi",
     "date": "2026-12-05",
@@ -41,8 +41,8 @@
     "content": "If you want to read a more robust post about planning an entire weaving project including estimating yardage, you can read the big post [here](https://blog.projectfibre.com/#/the-big-post-to-planning-a-weaving-project-for-a-multi-shaft-loom). If you prefer the TLDR version, you're in the right place.\n\n### Simple Tabby\n\n$EPI=WPI \\times.5$ OR $EPI=WPI/2$\n\n### Balanced Twills with short floats (such as 2/2 twill)\n\nWith a bit of drape:  $EPI=WPI \\times .67$\n\nWith denser structure: $EPI=WPI\\times.7$\n\n### Imbalanced Warp Dominant Twills (such as 3/1 twill)\n\n---\n\nWith denser structure: $EPI=WPI\\times.8$\n\n### Satin (and other imbalanced warp dominant designs)\n\nWith a bit of drape: $EPI=WPI\\times.85$\n\nWith denser structure: $EPI=WPI\\times.9$\n\n### True Warp Faced (common with Mayan backstrap weaving and band weaving)\n\n$EPI=WPI\\times.95$\n\n### True Weft Faced (common with Navajo rugs and blankets)\n\n$EPI=WPI\\times.2$",
     "createdAt": null,
     "savedAt": "2026-12-06T03:02:47.042Z",
-    "publishedAt": null,
-    "syncedAt": "2026-12-06T03:02:49.268Z"
+    "publishedAt": "2026-12-06T03:06:28.989Z",
+    "syncedAt": "2026-12-06T03:06:30.856Z"
   },
   {
     "draftId": "1e336c6f-90a8-41a7-9b68-232f81147abd",
