@@ -10,9 +10,9 @@
     "summary": "A TLDR of planning for the length of a warp",
     "content": "If you want to read a more robust post about planning an entire weaving project including planning EPI, you can read the big post [here](https://blog.projectfibre.com/#/the-big-post-to-planning-a-weaving-project-for-a-multi-shaft-loom). If you prefer the TLDR version, you're in the right place. If you'd rather use an app that does the math for you, try out [Project Fibre: Weave](https://weave.projectfibre.com)\n\n### Planning for Fringe\n\nIf you want fringe, plan for double the amount so that you've included enough length for the beginning and end of the weave.\n\n### Planning for Take-Up/Shrinkage\n\nUsually with **cotton and non elastic fibers** you can plan for **about 10%** of take-up. With **wool** that number is usually higher, usually **about 15%** however this also depends on how you wet finish it and also how much tension you keep your loom under and if you sized the wool or not. Sizing usually helps minimize the take-up for all fibres, but most especially with the case of protein fibres (such as wool and alpaca) and highly elastic fibres. And then you have your **highly elastic fibres** such as nylon blends where you can estimate closer to **20%**.\n\n### Planning for loom waste\n\nWith different looms comes different depth and thus a different amount unusable yarn in the project including that each weaver has their own preferred working length for tying on or lashing on to the apron rod. You can start by seeing how long it is from your back apron rod to the closest you can comfortably weave.\n\n### The math of planning for length\n\n$total\\ length=needed\\ length\\times1.(takeup\\ and\\ shrinkage\\ percent\\ as\\ a\\ decimal)+ (fringe\\times 2)+total\\ loom\\ waste$\n\nAn example with 40\" needed, 20% takeup and shrinkage, 4\" fringe, and 22\" of loom waste:\n\n$total\\ length=40\\times1.2+(4\\times2)+22 \\\\total\\ length=40\\times1.2+8+22 \\\\total\\ length=48+8+22 \\\\total\\ length=56+22 \\\\total\\ length=78\"$",
     "createdAt": null,
-    "savedAt": "2026-12-06T02:52:47.008Z",
+    "savedAt": "2026-12-06T02:53:08.606Z",
     "publishedAt": null,
-    "syncedAt": "2026-12-06T02:52:49.786Z"
+    "syncedAt": "2026-12-06T02:53:10.456Z"
   },
   {
     "draftId": "27e38867-5faa-45fb-9cb6-6f61d307f093",
