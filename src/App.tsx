@@ -16,6 +16,7 @@ import { FolderCard } from './components/FolderCard';
 import { Header, NavDestination } from './components/Header';
 import { ResilientImage } from './components/ResilientImage';
 import { LoadingScreen, NotFound404 } from './components/SquirrelIllustrations';
+import { useTheme } from './context/ThemeContext';
 import { DEFAULT_AUTHOR, INITIAL_POSTS } from './data/posts';
 import { BlogPost, CraftCategory } from './types/blog';
 import {
@@ -145,6 +146,7 @@ function parseHashRoute(): { route: RouteView; category?: CraftCategory } {
 }
 
 export default function App() {
+  const { isKraken } = useTheme();
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_SAVED_KEY);
@@ -1046,9 +1048,15 @@ export default function App() {
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-current/20">
             <div className="flex items-start gap-4 max-w-lg">
               <img
-                src={`${import.meta.env.BASE_URL}assets/aistudio/Gemini_Generated_Image_1n91y51n91y51n91_1__19b3c9c3.jpeg`}
-                alt="Project Fiber Weave — Free Your Fiber seal logo"
-                className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full object-cover border border-[#e8b4c8]/45 shadow-sm shrink-0 mt-0.5"
+                src={
+                  isKraken
+                    ? `${import.meta.env.BASE_URL}assets/aistudio/Project_Fibre_Kraken_Style_Logo_61e8e8b8.jpeg`
+                    : `${import.meta.env.BASE_URL}assets/aistudio/Project_Fibre_Brand_Logo_19b3c9c3.jpeg`
+                }
+                alt="Project Fibre — Free Your Fiber seal logo"
+                width={72}
+                height={72}
+                className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full object-cover border border-border/60 shadow-sm shrink-0 mt-0.5"
               />
               <div>
                 <a

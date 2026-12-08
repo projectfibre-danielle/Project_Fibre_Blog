@@ -3,7 +3,7 @@ import { BlogPost } from '../types/blog';
 export const PARENT_BRAND_ORIGIN = 'https://projectfibre.com';
 export const WEAVE_APP_ORIGIN = 'https://weave.projectfibre.com';
 export const SITE_ORIGIN = 'https://blog.projectfibre.com';
-export const DEFAULT_BRAND_IMAGE = `${SITE_ORIGIN}/assets/aistudio/Gemini_Generated_Image_1n91y51n91y51n91_1__19b3c9c3.jpeg`;
+export const DEFAULT_BRAND_IMAGE = `${SITE_ORIGIN}/assets/aistudio/Project_Fibre_Brand_Logo_19b3c9c3.jpeg`;
 
 export const SITE_TITLE =
   'Project Fibre: Blog — Weaving Tutorials, Drafts & Fiber Arts';

@@ -14,6 +14,9 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isNight, isKraken, toggleTheme, toggleUiTheme } = useTheme();
+  const logoSrc = isKraken
+    ? `${import.meta.env.BASE_URL}assets/aistudio/Project_Fibre_Kraken_Style_Logo_61e8e8b8.jpeg`
+    : `${import.meta.env.BASE_URL}assets/aistudio/Project_Fibre_Brand_Logo_19b3c9c3.jpeg`;
 
   const navItems: { id: NavDestination; label: string; href: string }[] = [
     { id: 'all-posts', label: 'Blog Posts', href: '#/' },
@@ -31,13 +34,20 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
   return (
     <header className="sticky top-0 z-40 glossy-popover border-x-0 border-t-0 rounded-none">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 h-16 flex items-center justify-between gap-4">
-        {/* Zone 1: Brand Wordmark */}
+        {/* Zone 1: Brand Wordmark + Theme-Aware Seal Logo */}
         <a
           href="#/"
           onClick={(e) => handleNavClick(e, 'all-posts')}
-          className="font-heading text-lg sm:text-2xl text-foreground hover:text-primary transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+          className="inline-flex items-center gap-2.5 font-heading text-lg sm:text-2xl text-foreground hover:text-primary transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
         >
-          Project Fibre: Blog
+          <img
+            src={logoSrc}
+            alt="Project Fibre"
+            width={34}
+            height={34}
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-border/70 shrink-0"
+          />
+          <span>Project Fibre: Blog</span>
         </a>
 
         {/* Zone 2: Clean single-line links + Ecosystem Subdomain Bridge */}
