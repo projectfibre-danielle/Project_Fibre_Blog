@@ -5,18 +5,29 @@ import remarkMath from 'remark-math';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
-import { AlertOctagon, AlertTriangle, ImageOff, Info, Lightbulb } from 'lucide-react';
+import { AlertOctagon, AlertTriangle, ImageOff, Info, Lightbulb, Sparkles } from 'lucide-react';
 import { InteractiveWeavingDraft } from './InteractiveWeavingDraft';
+import { WeaveAppCallout } from './WeaveAppCallout';
 
 interface MarkdownRendererProps {
   content: string;
 }
 
-type CalloutType = 'note' | 'tip' | 'warning' | 'caution' | 'important';
+type CalloutType =
+  | 'note'
+  | 'tip'
+  | 'warning'
+  | 'caution'
+  | 'important'
+  | 'quick-answer'
+  | 'summary';
 
-const CALLOUT_REGEX = /^\[!(NOTE|TIP|WARNING|CAUTION|IMPORTANT)\](?:[ \t]*\r?\n|[ \t]+)?/i;
+const CALLOUT_REGEX =
+  /^\[!(NOTE|TIP|WARNING|CAUTION|IMPORTANT|QUICK-ANSWER|SUMMARY)\](?:[ \t]*\r?\n|[ \t]+)?/i;
 const INTERACTIVE_DRAFT_TAG_REGEX =
   /^(?:\[\[\s*(?:interactive-draft|weaving-draft)\s*\]\]|\{\{\s*(?:interactive-draft|weaving-draft)\s*\}\}|::\s*(?:interactive-draft|weaving-draft)\s*::)$/i;
+const WEAVE_CALLOUT_TAG_REGEX =
+  /^(?:\[\[\s*(?:weave-callout|open-in-weave)\s*\]\]|\{\{\s*(?:weave-callout|open-in-weave)\s*\}\}|::\s*(?:weave-callout|open-in-weave)\s*::)$/i;
 
 function remarkInteractiveDraft() {
   return (tree: any) => {
@@ -30,21 +41,33 @@ function remarkInteractiveDraft() {
             Array.isArray(child.children) &&
             child.children.length === 1 &&
             child.children[0]?.type === 'text' &&
-            typeof child.children[0].value === 'string' &&
-            INTERACTIVE_DRAFT_TAG_REGEX.test(child.children[0].value.trim())
+            typeof child.children[0].value === 'string'
           ) {
-            node.children[i] = {
-              type: 'interactiveDraftNode',
-              data: {
-                hName: 'interactive-draft',
-                hProperties: {
-                  'data-draft': 'featured',
+            const trimmed = child.children[0].value.trim();
+            if (INTERACTIVE_DRAFT_TAG_REGEX.test(trimmed)) {
+              node.children[i] = {
+                type: 'interactiveDraftNode',
+                data: {
+                  hName: 'interactive-draft',
+                  hProperties: {
+                    'data-draft': 'featured',
+                  },
                 },
-              },
-            };
-          } else {
-            visit(child);
+              };
+              continue;
+            }
+            if (WEAVE_CALLOUT_TAG_REGEX.test(trimmed)) {
+              node.children[i] = {
+                type: 'weaveCalloutNode',
+                data: {
+                  hName: 'weave-callout',
+                  hProperties: {},
+                },
+              };
+              continue;
+            }
           }
+          visit(child);
         }
       }
     };
@@ -226,6 +249,7 @@ const SANITIZE_SCHEMA = {
     'small',
     'u',
     'interactive-draft',
+    'weave-callout',
   ],
   attributes: {
     ...defaultSchema.attributes,
@@ -237,6 +261,8 @@ const SANITIZE_SCHEMA = {
       'data-draft',
       'dataWeavingDraft',
       'data-weaving-draft',
+      'dataWeaveCallout',
+      'data-weave-callout',
     ],
     span: [...(defaultSchema.attributes?.span || []), 'style', 'className'],
     p: [...(defaultSchema.attributes?.p || []), 'style'],
@@ -256,6 +282,7 @@ const SANITIZE_SCHEMA = {
       'data-callout',
     ],
     'interactive-draft': ['dataDraft', 'data-draft'],
+    'weave-callout': ['title', 'description', 'label', 'href', 'compact'],
     code: [
       ...(defaultSchema.attributes?.code || []),
       ['className', 'language-math', 'math-inline', 'math-display'],
@@ -340,6 +367,20 @@ const CALLOUT_STYLES: Record<
     label: 'Caution',
     Icon: AlertOctagon,
   },
+  'quick-answer': {
+    container:
+      'bg-secondary/75 border-primary/45 text-foreground dark:bg-secondary/80 dark:border-primary/45 dark:text-foreground shadow-sm',
+    titleColor: 'text-primary',
+    label: 'Quick Answer',
+    Icon: Sparkles,
+  },
+  summary: {
+    container:
+      'bg-secondary/75 border-primary/45 text-foreground dark:bg-secondary/80 dark:border-primary/45 dark:text-foreground shadow-sm',
+    titleColor: 'text-primary',
+    label: 'Quick Summary',
+    Icon: Sparkles,
+  },
 };
 
 const PreviewImage: React.FC<{
@@ -392,9 +433,20 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
           [rehypeKatex, { throwOnError: false, strict: false }],
         ]}
         components={{
-          // Interactive weaving draft embed via [[interactive-draft]] or <interactive-draft />
+          // Interactive weaving draft & Weave app CTA embeds
           ...({
             'interactive-draft': () => <InteractiveWeavingDraft />,
+            'weave-callout': (props: Record<string, unknown>) => (
+              <WeaveAppCallout
+                title={typeof props.title === 'string' ? props.title : undefined}
+                description={
+                  typeof props.description === 'string' ? props.description : undefined
+                }
+                ctaLabel={typeof props.label === 'string' ? props.label : undefined}
+                href={typeof props.href === 'string' ? props.href : undefined}
+                compact={props.compact === 'true' || props.compact === true}
+              />
+            ),
           } as Record<string, React.ComponentType<any>>),
           div: ({ children, ...props }) => {
             const record = props as Record<string, unknown>;
@@ -404,8 +456,16 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
             ) {
               return <InteractiveWeavingDraft />;
             }
+            if (record['data-weave-callout'] !== undefined) {
+              return <WeaveAppCallout />;
+            }
             return <div {...props}>{children}</div>;
           },
+          table: ({ children, ...props }) => (
+            <div className="my-6 overflow-x-auto">
+              <table {...props}>{children}</table>
+            </div>
+          ),
           h1: ({ children, ...props }) => (
             <h1 {...props} className="prose-h1">
               {children}

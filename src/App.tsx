@@ -78,22 +78,43 @@ function findMatchingTopic(raw: string): string | undefined {
   return ACTIVE_POST_TOPICS.find((t) => t.toLowerCase() === normalized);
 }
 
-function isUnknownPathname(): boolean {
-  if (typeof window === 'undefined') return false;
+function getNormalizedPathname(): string {
+  if (typeof window === 'undefined') return '/';
   const rawPath = window.location.pathname || '/';
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
   let normalized = rawPath;
   if (base && base !== '/' && normalized.startsWith(base)) {
     normalized = normalized.slice(base.length) || '/';
   }
-  return normalized !== '/' && normalized !== '' && normalized !== '/index.html';
+  return normalized || '/';
+}
+
+function isUnknownPathname(): boolean {
+  const normalized = getNormalizedPathname();
+  return (
+    normalized !== '/' &&
+    normalized !== '' &&
+    normalized !== '/index.html' &&
+    normalized !== '/resources' &&
+    !normalized.startsWith('/post/')
+  );
 }
 
 function parseHashRoute(): { route: RouteView; category?: CraftCategory } {
   const hash = window.location.hash;
 
-  if (!hash && isUnknownPathname()) {
-    return { route: { type: 'not-found' } };
+  if (!hash) {
+    const pathname = getNormalizedPathname();
+    if (pathname === '/resources') {
+      return { route: { type: 'resources' } };
+    }
+    if (pathname.startsWith('/post/')) {
+      const slug = decodeURIComponent(pathname.slice('/post/'.length)).trim();
+      return slug ? { route: { type: 'post', slug } } : { route: { type: 'not-found' } };
+    }
+    if (isUnknownPathname()) {
+      return { route: { type: 'not-found' } };
+    }
   }
 
   if (!hash || hash === '#' || hash === '#/') {
@@ -293,18 +314,13 @@ export default function App() {
     }
     if (dest === 'all-posts') {
       goHome();
-      return;
-    }
-    if (dest === 'weaving') {
-      openCategoryPosts('Weaving');
     }
   };
 
   const activeNav: NavDestination = useMemo(() => {
     if (route.type === 'resources') return 'resources';
-    if (filterTab === 'Weaving') return 'weaving';
     return 'all-posts';
-  }, [route.type, filterTab]);
+  }, [route.type]);
 
   const filterTabs: FilterTab[] = ['All', ...ACTIVE_POST_TOPICS, 'Saved'];
 
@@ -523,7 +539,7 @@ export default function App() {
                       <div className="space-y-3 folder-crease pt-3 -mt-2">
                         <div className="font-heading text-2xl sm:text-3xl text-foreground">
                           <a
-                            href="https://projectfibreweave.base44.app"
+                            href="https://weave.projectfibre.com"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="hover:text-primary transition-colors underline decoration-[#e8b4c8] decoration-2 underline-offset-4"
@@ -543,7 +559,7 @@ export default function App() {
 
                       <div className="mt-6 pt-5 border-t border-border/45 flex flex-wrap items-center justify-between gap-3">
                         <a
-                          href="https://projectfibreweave.base44.app"
+                          href="https://weave.projectfibre.com"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full glossy-primary text-xs font-semibold"
@@ -984,7 +1000,7 @@ export default function App() {
                     </a>
 
                     <a
-                      href="https://projectfibreweave.base44.app"
+                      href="https://weave.projectfibre.com"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-5 py-3 rounded-full glossy-secondary text-sm font-semibold whitespace-nowrap"
@@ -1022,7 +1038,10 @@ export default function App() {
       </main>
 
       {/* Deep Mulberry Plum Glossy Footer (Copyright keeps "Project Fibre", Giving Fibre is a button) */}
-      <footer className="glossy-plum-panel border-x-0 border-b-0 pt-12 pb-8">
+      <footer
+        role="contentinfo"
+        className="glossy-plum-panel border-x-0 border-b-0 pt-12 pb-8"
+      >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-current/20">
             <div className="flex items-start gap-4 max-w-lg">
@@ -1051,9 +1070,25 @@ export default function App() {
             <div className="md:min-w-[240px] space-y-4">
               <div>
                 <div className="font-mono text-xs font-semibold footer-accent uppercase tracking-wider mb-3">
-                  App Resources &amp; Info
+                  Project Fibre Ecosystem
                 </div>
                 <div className="flex flex-col gap-2 text-xs font-medium opacity-90">
+                  <a
+                    href="https://projectfibre.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline transition-colors"
+                  >
+                    Project Fibre (projectfibre.com)
+                  </a>
+                  <a
+                    href="https://weave.projectfibre.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline transition-colors"
+                  >
+                    Project Fibre: Weave (weave.projectfibre.com)
+                  </a>
                   <a
                     href="#/resources"
                     onClick={(e) => {
@@ -1063,14 +1098,6 @@ export default function App() {
                     className="hover:underline transition-colors"
                   >
                     App Resources
-                  </a>
-                  <a
-                    href="https://projectfibreweave.base44.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:underline transition-colors"
-                  >
-                    Project Fibre: Weave
                   </a>
                   <button
                     type="button"

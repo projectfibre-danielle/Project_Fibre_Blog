@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  ChevronDown,
+  HelpCircle,
+  PlayCircle,
+  Sparkles,
+} from 'lucide-react';
 import { BlogPost } from '../types/blog';
 import { FolderCard } from './FolderCard';
 import { GiscusComments } from './GiscusComments';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { ResilientImage } from './ResilientImage';
+import { WeaveAppCallout } from './WeaveAppCallout';
 
 interface PostReaderProps {
   post: BlogPost;
@@ -47,9 +56,26 @@ export const PostReader: React.FC<PostReaderProps> = ({
 
   const safeTitle = typeof post.title === 'string' ? post.title : 'Untitled Post';
   const safeExcerpt = typeof post.excerpt === 'string' ? post.excerpt : '';
+  const safeQuickAnswer =
+    typeof post.quickAnswer === 'string' && post.quickAnswer.trim()
+      ? post.quickAnswer.trim()
+      : '';
+  const aeoAnswerText = safeQuickAnswer || safeExcerpt;
+  const showSubtitleAboveQuickAnswer = Boolean(
+    safeQuickAnswer && safeExcerpt && safeQuickAnswer !== safeExcerpt
+  );
+
   const safeMarkdown = typeof post.markdownBody === 'string' ? post.markdownBody : '';
   const safeSpecs = Array.isArray(post.specs) ? post.specs : [];
   const safeTags = Array.isArray(post.tags) ? post.tags : [];
+  const safeFaqs = Array.isArray(post.faqs) ? post.faqs : [];
+  const hasInlineWeaveCallout = /<weave-callout|data-weave-callout|\[\[\s*(?:weave-callout|open-in-weave)\s*\]\]|<interactive-draft|\[\[\s*(?:interactive-draft|weaving-draft)\s*\]\]/i.test(
+    safeMarkdown
+  );
+  const isWeavingPost =
+    String(post.category || '').toLowerCase().includes('weav') ||
+    safeTags.some((t) => t.toLowerCase().includes('weav'));
+
   const authorName =
     typeof post.author?.name === 'string' && post.author.name.trim()
       ? post.author.name.trim()
@@ -104,7 +130,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
         </div>
       </div>
 
-      {/* Editorial Essay Header (Author blurb moved below post body) */}
+      {/* Editorial Essay Header + Highlighted AEO Quick Answer Box */}
       <header className="max-w-[920px] mx-auto px-4 sm:px-6 text-center pt-4 pb-10">
         <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-mono tracking-wider text-muted-foreground mb-4">
           <span>{post.category}</span>
@@ -124,10 +150,26 @@ export const PostReader: React.FC<PostReaderProps> = ({
           {safeTitle}
         </h1>
 
-        {safeExcerpt && (
-          <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+        {showSubtitleAboveQuickAnswer && (
+          <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             {safeExcerpt}
           </p>
+        )}
+
+        {aeoAnswerText && (
+          <aside
+            aria-label="Quick Answer Summary"
+            data-aeo-quick-answer="true"
+            className="mt-7 max-w-2xl mx-auto text-left rounded-2xl glossy-card p-5 sm:p-6 border-primary/40"
+          >
+            <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-primary mb-2">
+              <Sparkles size={14} aria-hidden="true" />
+              <span>Quick Answer</span>
+            </div>
+            <p className="text-sm sm:text-base text-card-foreground leading-relaxed">
+              {aeoAnswerText}
+            </p>
+          </aside>
         )}
       </header>
 
@@ -147,6 +189,48 @@ export const PostReader: React.FC<PostReaderProps> = ({
             </figcaption>
           )}
         </figure>
+      )}
+
+      {/* Optional Dedicated YouTube Video Walkthrough (when provided via post metadata) */}
+      {post.video && !post.video.isInlineInMarkdown && (
+        <section
+          aria-label="Video walkthrough"
+          className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-12 mb-10"
+        >
+          <FolderCard
+            tabLabel={
+              <span className="inline-flex items-center gap-1.5">
+                <PlayCircle size={13} aria-hidden="true" />
+                <span>Video Walkthrough</span>
+              </span>
+            }
+            bodyClassName="p-4 sm:p-6"
+          >
+            <div className="aspect-video w-full overflow-hidden rounded-xl border border-border/70 bg-black shadow-md">
+              <iframe
+                src={post.video.embedUrl}
+                title={post.video.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0 block"
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">
+                {post.video.title}
+              </span>
+              <a
+                href={post.video.contentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-primary hover:underline"
+              >
+                Watch on YouTube →
+              </a>
+            </div>
+          </FolderCard>
+        </section>
       )}
 
       {/* Reading Canvas inside Manila Project File Folder */}
@@ -211,6 +295,55 @@ export const PostReader: React.FC<PostReaderProps> = ({
             </div>
           </FolderCard>
         </div>
+      )}
+
+      {/* Companion App Subdomain Bridge Callout for Weaving Tutorials */}
+      {isWeavingPost && !hasInlineWeaveCallout && (
+        <div className="max-w-[840px] mx-auto px-4 sm:px-6 mt-8">
+          <WeaveAppCallout />
+        </div>
+      )}
+
+      {/* Optional Structured FAQ Section for AEO & Google Rich Results */}
+      {safeFaqs.length > 0 && (
+        <section
+          aria-labelledby="post-faq-heading"
+          className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 mt-12"
+        >
+          <FolderCard
+            tabLabel={
+              <span className="inline-flex items-center gap-1.5">
+                <HelpCircle size={13} aria-hidden="true" />
+                <span>Frequently Asked Questions</span>
+              </span>
+            }
+            bodyClassName="p-6 sm:p-8"
+          >
+            <h2
+              id="post-faq-heading"
+              className="font-heading text-2xl text-foreground mb-5"
+            >
+              Common Questions
+            </h2>
+            <dl className="divide-y divide-border/45">
+              {safeFaqs.map((item, idx) => (
+                <div key={idx} className="py-4 first:pt-0 last:pb-0">
+                  <dt className="font-semibold text-base text-foreground flex items-start justify-between gap-3">
+                    <span>{item.question}</span>
+                    <ChevronDown
+                      size={16}
+                      className="text-muted-foreground shrink-0 mt-1 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </dt>
+                  <dd className="mt-2 text-sm sm:text-base text-card-foreground/90 leading-relaxed">
+                    {item.answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </FolderCard>
+        </section>
       )}
 
       {/* Author Blurb moved to bottom of blog post content, right above comments */}

@@ -1,4 +1,11 @@
-import { AuthorProfile, BlogPost, CraftCategory, GaugeSpec } from '../types/blog';
+import {
+  AuthorProfile,
+  BlogFaqItem,
+  BlogPost,
+  CraftCategory,
+  GaugeSpec,
+} from '../types/blog';
+import { buildYouTubeVideoData } from '../utils/youtube';
 import postsData from './posts.json';
 
 export const DEFAULT_AUTHOR: AuthorProfile = {
@@ -20,9 +27,10 @@ const VALID_CATEGORIES: CraftCategory[] = [
 function stripMarkdownAndHtml(raw: string): string {
   if (typeof raw !== 'string' || !raw.trim()) return '';
   return raw
-    .replace(/\[\[\s*(?:interactive-draft|weaving-draft)\s*\]\]/gi, ' ')
+    .replace(/\[\[\s*(?:interactive-draft|weaving-draft|weave-callout|open-in-weave)\s*\]\]/gi, ' ')
     .replace(/\{\{\s*(?:interactive-draft|weaving-draft)\s*\}\}/gi, ' ')
     .replace(/<interactive-draft[^>]*>[\s\S]*?<\/interactive-draft>/gi, ' ')
+    .replace(/<weave-callout[^>]*>[\s\S]*?<\/weave-callout>/gi, ' ')
     .replace(/<iframe[\s\S]*?<\/iframe>/gi, ' ')
     .replace(/<video[\s\S]*?<\/video>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -34,7 +42,7 @@ function stripMarkdownAndHtml(raw: string): string {
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/\$\$[\s\S]*?\$\$/g, ' ')
     .replace(/\$([^$\n]+)\$/g, '$1')
-    .replace(/\[!(?:NOTE|TIP|WARNING|CAUTION|IMPORTANT)\]/gi, ' ')
+    .replace(/\[!(?:NOTE|TIP|WARNING|CAUTION|IMPORTANT|QUICK-ANSWER|SUMMARY)\]/gi, ' ')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
     .replace(/^[-*_]{3,}\s*$/gm, ' ')
@@ -165,6 +173,19 @@ function formatDisplayDate(isoDate: string): string {
   });
 }
 
+function normalizeIsoTimestamp(raw: unknown): string | undefined {
+  if (typeof raw !== 'string' || !raw.trim()) return undefined;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return trimmed;
+  }
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toISOString();
+  }
+  return undefined;
+}
+
 function normalizeAuthor(rawAuthor: unknown): AuthorProfile {
   if (typeof rawAuthor === 'string' && rawAuthor.trim()) {
     return {
@@ -218,6 +239,28 @@ function normalizeTags(rawTags: unknown): string[] {
   return [];
 }
 
+function normalizeFaqs(rawFaqs: unknown): BlogFaqItem[] | undefined {
+  if (!Array.isArray(rawFaqs)) return undefined;
+  const items = rawFaqs
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      question:
+        typeof item.question === 'string'
+          ? item.question.trim()
+          : typeof item.q === 'string'
+          ? item.q.trim()
+          : '',
+      answer:
+        typeof item.answer === 'string'
+          ? item.answer.trim()
+          : typeof item.a === 'string'
+          ? item.a.trim()
+          : '',
+    }))
+    .filter((item) => item.question !== '' && item.answer !== '');
+  return items.length > 0 ? items : undefined;
+}
+
 function normalizePost(raw: unknown, index: number): BlogPost | null {
   if (!raw || typeof raw !== 'object') return null;
   const record = raw as Record<string, unknown>;
@@ -256,6 +299,18 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
     sourceText.length > 220 ? `${sourceText.slice(0, 217).trimEnd()}...` : sourceText;
   const dossierExcerpt = extractFirstTwoSentences(markdownBody, cleanedExplicit);
 
+  const rawQuickAnswer =
+    typeof record.quickAnswer === 'string'
+      ? record.quickAnswer
+      : typeof record.quickSummary === 'string'
+      ? record.quickSummary
+      : typeof record.aeoSummary === 'string'
+      ? record.aeoSummary
+      : typeof record.tldr === 'string'
+      ? record.tldr
+      : '';
+  const quickAnswer = stripMarkdownAndHtml(rawQuickAnswer) || undefined;
+
   const rawDateCandidate =
     typeof record.isoDate === 'string' && record.isoDate.trim()
       ? record.isoDate.trim()
@@ -269,6 +324,12 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
     : parsedDate && !Number.isNaN(parsedDate.getTime())
     ? parsedDate.toISOString().slice(0, 10)
     : new Date().toISOString().slice(0, 10);
+
+  const updatedIsoDate =
+    normalizeIsoTimestamp(record.updatedAt) ||
+    normalizeIsoTimestamp(record.dateModified) ||
+    normalizeIsoTimestamp(record.modified) ||
+    rawIsoDate;
 
   const publishedAt =
     typeof record.publishedAt === 'string' && record.publishedAt.trim()
@@ -291,6 +352,32 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
       ? tierRaw
       : 'featured';
 
+  const rawVideoObj =
+    record.video && typeof record.video === 'object'
+      ? (record.video as Record<string, unknown>)
+      : undefined;
+
+  const video = buildYouTubeVideoData({
+    rawSource:
+      record.youtubeUrl ??
+      record.youtubeId ??
+      record.videoUrl ??
+      rawVideoObj?.url ??
+      rawVideoObj?.id,
+    markdownBody,
+    postTitle: title,
+    postDescription: quickAnswer || excerpt || title,
+    uploadDate: updatedIsoDate || rawIsoDate,
+    customTitle: record.videoTitle ?? rawVideoObj?.title ?? rawVideoObj?.name,
+    customDescription:
+      record.videoDescription ?? rawVideoObj?.description,
+    customThumbnail:
+      record.videoThumbnail ?? rawVideoObj?.thumbnailUrl,
+    customUploadDate:
+      record.videoUploadDate ?? rawVideoObj?.uploadDate,
+    customDuration: record.videoDuration ?? rawVideoObj?.duration,
+  });
+
   const coverImage =
     typeof record.coverImage === 'string' && record.coverImage.trim()
       ? record.coverImage.trim()
@@ -298,7 +385,11 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
       ? record.image.trim()
       : undefined;
 
-  const thumbnailImage = coverImage || extractFirstImageFromMarkdown(markdownBody);
+  const thumbnailImage =
+    coverImage ||
+    extractFirstImageFromMarkdown(markdownBody) ||
+    video?.thumbnailUrl[1] ||
+    video?.thumbnailUrl[0];
 
   return {
     id,
@@ -306,9 +397,11 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
     title,
     excerpt,
     dossierExcerpt,
+    quickAnswer,
     category: normalizeCategory(record.category ?? record.type),
     publishedAt,
     isoDate: rawIsoDate,
+    updatedIsoDate,
     readTimeMinutes: parsedReadTime,
     author: normalizeAuthor(record.author),
     coverImage,
@@ -320,6 +413,8 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
     featuredTier,
     specs: normalizeSpecs(record.specs),
     tags: normalizeTags(record.tags),
+    video,
+    faqs: normalizeFaqs(record.faqs ?? record.faq),
     butterTip:
       typeof record.butterTip === 'string' && record.butterTip.trim()
         ? record.butterTip.trim()

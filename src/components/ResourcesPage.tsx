@@ -50,7 +50,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onBack }) => {
               <div>
                 <div className="font-heading text-2xl sm:text-3xl text-foreground">
                   <a
-                    href="https://projectfibreweave.base44.app"
+                    href="https://weave.projectfibre.com"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-primary transition-colors underline decoration-[#e8b4c8] decoration-2 underline-offset-4"
@@ -69,15 +69,23 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onBack }) => {
               </p>
             </div>
 
-            <div className="shrink-0">
+            <div className="shrink-0 flex flex-col sm:items-end gap-2.5">
               <a
-                href="https://projectfibreweave.base44.app"
+                href="https://weave.projectfibre.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full glossy-primary text-sm font-semibold active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring"
               >
                 <span>Try Project Fibre: Weave today</span>
                 <ArrowUpRight size={16} />
+              </a>
+              <a
+                href="https://projectfibre.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-mono text-muted-foreground hover:text-primary hover:underline"
+              >
+                Visit projectfibre.com →
               </a>
             </div>
           </FolderCard>

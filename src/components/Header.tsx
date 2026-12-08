@@ -4,7 +4,6 @@ import { useTheme } from '../context/ThemeContext';
 
 export type NavDestination =
   | 'all-posts'
-  | 'weaving'
   | 'resources';
 
 interface HeaderProps {
@@ -18,7 +17,6 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
 
   const navItems: { id: NavDestination; label: string; href: string }[] = [
     { id: 'all-posts', label: 'Blog Posts', href: '#/' },
-    { id: 'weaving', label: 'Weaving', href: '#/category/Weaving' },
   ];
 
   const handleNavClick = (
@@ -42,8 +40,11 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
           Project Fibre: Blog
         </a>
 
-        {/* Zone 2: Clean single-line links */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
+        {/* Zone 2: Clean single-line links + Ecosystem Subdomain Bridge */}
+        <nav
+          className="hidden md:flex items-center gap-4 lg:gap-6"
+          aria-label="Primary navigation"
+        >
           {navItems.map((item) => {
             const isActive = activeNav === item.id;
             return (
@@ -51,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
                 key={item.id}
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.id)}
-                className={`text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm ${
+                className={`text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm ${
                   isActive
                     ? 'text-foreground border-primary font-semibold'
                     : 'text-muted-foreground border-transparent hover:text-foreground hover:border-primary/50'
@@ -61,6 +62,22 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
               </a>
             );
           })}
+          <a
+            href="https://weave.projectfibre.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm"
+          >
+            Weave App
+          </a>
+          <a
+            href="https://projectfibre.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm"
+          >
+            Project Fibre
+          </a>
         </nav>
 
         {/* Zone 3: Let's get kraken Toggle, Day/Night Switch & App Resources CTA */}
@@ -139,6 +156,22 @@ export const Header: React.FC<HeaderProps> = ({ activeNav, onNavigate }) => {
               </a>
             );
           })}
+          <a
+            href="https://weave.projectfibre.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:bg-secondary/50 hover:text-foreground transition-colors"
+          >
+            Project Fibre: Weave
+          </a>
+          <a
+            href="https://projectfibre.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:bg-secondary/50 hover:text-foreground transition-colors"
+          >
+            Project Fibre Home
+          </a>
 
           <div className="pt-2 flex flex-col gap-2">
             <button

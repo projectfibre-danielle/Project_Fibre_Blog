@@ -20,15 +20,34 @@ export interface AuthorProfile {
   avatar?: string;
 }
 
+export interface BlogVideoData {
+  id: string;
+  embedUrl: string;
+  contentUrl: string;
+  thumbnailUrl: string[];
+  title: string;
+  description: string;
+  uploadDate: string;
+  duration?: string;
+  isInlineInMarkdown: boolean;
+}
+
+export interface BlogFaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface BlogPost {
   id: string;
   slug: string;
   title: string;
   excerpt: string;
   dossierExcerpt: string;
+  quickAnswer?: string;
   category: CraftCategory;
   publishedAt: string;
   isoDate: string;
+  updatedIsoDate?: string;
   readTimeMinutes: number;
   author: AuthorProfile;
   coverImage?: string;
@@ -37,6 +56,8 @@ export interface BlogPost {
   featuredTier: 'lead' | 'featured' | 'dispatch';
   specs: GaugeSpec[];
   tags?: string[];
+  video?: BlogVideoData;
+  faqs?: BlogFaqItem[];
   butterTip?: string;
   sageCheck?: string;
   markdownBody: string;

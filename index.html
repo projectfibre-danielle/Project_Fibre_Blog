@@ -7,6 +7,10 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="canonical" href="https://blog.projectfibre.com/" />
     <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-video-preview:-1, max-snippet:-1"
+    />
+    <meta
       name="description"
       content="Project Fibre: Blog is a fibre arts blog and resource by Danielle featuring weaving drafts, handspinning, embroidery, cross stitch, and maker tools."
     />
@@ -18,12 +22,72 @@
       content="Project Fibre: Blog is a fibre arts blog and resource by Danielle featuring weaving drafts, handspinning, embroidery, cross stitch, and maker tools."
     />
     <meta property="og:url" content="https://blog.projectfibre.com/" />
+    <meta
+      property="og:image"
+      content="https://blog.projectfibre.com/assets/aistudio/Gemini_Generated_Image_1n91y51n91y51n91_1__19b3c9c3.jpeg"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Project Fibre: Blog — Weaving Tutorials, Drafts &amp; Fiber Arts" />
     <meta
       name="twitter:description"
       content="Project Fibre: Blog is a fibre arts blog and resource by Danielle featuring weaving drafts, handspinning, embroidery, cross stitch, and maker tools."
     />
+    <meta
+      name="twitter:image"
+      content="https://blog.projectfibre.com/assets/aistudio/Gemini_Generated_Image_1n91y51n91y51n91_1__19b3c9c3.jpeg"
+    />
+    <script id="project-fibre-jsonld" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://projectfibre.com/#organization",
+            "name": "Project Fibre",
+            "url": "https://projectfibre.com",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://blog.projectfibre.com/assets/aistudio/Gemini_Generated_Image_1n91y51n91y51n91_1__19b3c9c3.jpeg"
+            },
+            "sameAs": [
+              "https://blog.projectfibre.com",
+              "https://weave.projectfibre.com",
+              "https://ko-fi.com/projectfibre"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://blog.projectfibre.com/#website",
+            "name": "Project Fibre: Blog",
+            "url": "https://blog.projectfibre.com/",
+            "description": "Project Fibre: Blog is a fibre arts blog and resource by Danielle featuring weaving drafts, handspinning, embroidery, cross stitch, and maker tools.",
+            "inLanguage": "en-US",
+            "publisher": {
+              "@id": "https://projectfibre.com/#organization"
+            }
+          },
+          {
+            "@type": "Blog",
+            "@id": "https://blog.projectfibre.com/#blog",
+            "name": "Project Fibre: Blog",
+            "url": "https://blog.projectfibre.com/",
+            "description": "Project Fibre: Blog is a fibre arts blog and resource by Danielle featuring weaving drafts, handspinning, embroidery, cross stitch, and maker tools.",
+            "inLanguage": "en-US",
+            "isPartOf": {
+              "@id": "https://blog.projectfibre.com/#website"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Danielle",
+              "url": "https://blog.projectfibre.com/"
+            },
+            "publisher": {
+              "@id": "https://projectfibre.com/#organization"
+            }
+          }
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -3,6 +3,7 @@ import { Eye, Grid3X3, RotateCcw } from 'lucide-react';
 import featuredDraftWif from '../data/featured-draft.wif?raw';
 import { parseWif } from '../utils/wifParser';
 import { FolderCard } from './FolderCard';
+import { WeaveAppCallout } from './WeaveAppCallout';
 
 type ViewMode = 'color-and-weave' | 'drawdown';
 
@@ -535,6 +536,8 @@ export const InteractiveWeavingDraft: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <WeaveAppCallout compact />
     </FolderCard>
   );
 };
