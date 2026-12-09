@@ -363,6 +363,17 @@ export default function App() {
                         <span>{leadPost.category}</span>
                         <span aria-hidden="true">·</span>
                         <time dateTime={leadPost.isoDate}>{leadPost.publishedAt}</time>
+                        {leadPost.updatedDate && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                              Updated{' '}
+                              <time dateTime={leadPost.updatedIsoDate || leadPost.isoDate}>
+                                {leadPost.updatedDate}
+                              </time>
+                            </span>
+                          </>
+                        )}
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">
                           {leadPost.readTimeMinutes} min read
@@ -695,8 +706,19 @@ export default function App() {
                         )}
 
                         <div className="p-6 flex-1 flex flex-col">
-                          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-2.5">
+                          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground mb-2.5">
                             <time dateTime={post.isoDate}>{post.publishedAt}</time>
+                            {post.updatedDate && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  Updated{' '}
+                                  <time dateTime={post.updatedIsoDate || post.isoDate}>
+                                    {post.updatedDate}
+                                  </time>
+                                </span>
+                              </>
+                            )}
                             <span aria-hidden="true">·</span>
                             <span className="tabular-nums">
                               {post.readTimeMinutes} min read
@@ -904,10 +926,21 @@ export default function App() {
                             )}
 
                             <div className="min-w-0">
-                              <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-1.5">
+                              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground mb-1.5">
                                 <span>{post.category}</span>
                                 <span aria-hidden="true">·</span>
                                 <time dateTime={post.isoDate}>{post.publishedAt}</time>
+                                {post.updatedDate && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span>
+                                      Updated{' '}
+                                      <time dateTime={post.updatedIsoDate || post.isoDate}>
+                                        {post.updatedDate}
+                                      </time>
+                                    </span>
+                                  </>
+                                )}
                                 <span aria-hidden="true">·</span>
                                 <span className="tabular-nums">
                                   {post.readTimeMinutes} min read

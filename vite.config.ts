@@ -33,7 +33,9 @@ function buildDynamicSitemapXml(postsJsonPath: string): string | null {
       const slug = typeof post?.slug === 'string' ? post.slug.trim() : '';
       if (!slug) continue;
       const rawDate =
+        (typeof post.updatedDate === 'string' && post.updatedDate.trim()) ||
         (typeof post.updatedAt === 'string' && post.updatedAt.trim()) ||
+        (typeof post.publishedDate === 'string' && post.publishedDate.trim()) ||
         (typeof post.createdAt === 'string' && post.createdAt.trim()) ||
         (typeof post.date === 'string' && post.date.trim()) ||
         '';

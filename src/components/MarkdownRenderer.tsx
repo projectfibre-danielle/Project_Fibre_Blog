@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -6,11 +6,167 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
 import { AlertOctagon, AlertTriangle, ImageOff, Info, Lightbulb, Sparkles } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { InteractiveWeavingDraft } from './InteractiveWeavingDraft';
 import { WeaveAppCallout } from './WeaveAppCallout';
 
 interface MarkdownRendererProps {
   content: string;
+}
+
+interface TocItem {
+  id: string;
+  text: string;
+}
+
+const TOC_MARKER_REGEX = /^\s*(?:\[\s*toc\s*\]|<!--\s*toc\s*-->)\s*$/i;
+const ATX_HEADING_REGEX = /^(#{2,3})[ \t]+(.+?)[ \t]*#*[ \t]*$/;
+const HTML_HEADING_REGEX = /<h([23])(?:\s+[^>]*)?>([\s\S]*?)<\/h\1>/gi;
+
+function slugifyHeading(plainText: string): string {
+  const cleaned = plainText
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’`]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned || 'section';
+}
+
+function nextHeadingId(plainText: string, seenCounts: Map<string, number>): string {
+  const base = slugifyHeading(plainText);
+  const count = (seenCounts.get(base) || 0) + 1;
+  seenCounts.set(base, count);
+  return count === 1 ? base : `${base}-${count}`;
+}
+
+function stripInlineMarkdownAndHtmlForHeading(raw: string): string {
+  return raw
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\$([^$\n]+)\$/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/(\*\*\*|___|\*\*|__|\*|_|~~)/g, '')
+    .replace(/\\([\\`*_{}[\]()#+\-.!])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function prepareMarkdownAndToc(rawMarkdown: string): {
+  cleanedMarkdown: string;
+  tocItems: TocItem[];
+  hasTocMarker: boolean;
+} {
+  if (!rawMarkdown) {
+    return { cleanedMarkdown: '', tocItems: [], hasTocMarker: false };
+  }
+
+  const lines = rawMarkdown.split(/\r?\n/);
+  const outputLines: string[] = [];
+  const tocItems: TocItem[] = [];
+  const seenCounts = new Map<string, number>();
+
+  let hasTocMarker = false;
+  let activeFence: { char: '`' | '~'; len: number } | null = null;
+
+  for (const line of lines) {
+    const fenceMatch = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1];
+      const char = marker[0] as '`' | '~';
+      if (!activeFence) {
+        activeFence = { char, len: marker.length };
+      } else if (activeFence.char === char && marker.length >= activeFence.len) {
+        activeFence = null;
+      }
+      outputLines.push(line);
+      continue;
+    }
+
+    if (activeFence) {
+      outputLines.push(line);
+      continue;
+    }
+
+    if (TOC_MARKER_REGEX.test(line)) {
+      hasTocMarker = true;
+      continue;
+    }
+
+    outputLines.push(line);
+
+    const atxMatch = line.match(ATX_HEADING_REGEX);
+    if (atxMatch) {
+      const level = atxMatch[1].length as 2 | 3;
+      const plainText = stripInlineMarkdownAndHtmlForHeading(atxMatch[2]);
+      const id = nextHeadingId(plainText, seenCounts);
+      if (level === 2 && plainText) {
+        tocItems.push({ id, text: plainText });
+      }
+      continue;
+    }
+
+    HTML_HEADING_REGEX.lastIndex = 0;
+    let htmlMatch: RegExpExecArray | null;
+    while ((htmlMatch = HTML_HEADING_REGEX.exec(line)) !== null) {
+      const level = Number(htmlMatch[1]) as 2 | 3;
+      const plainText = stripInlineMarkdownAndHtmlForHeading(htmlMatch[2]);
+      const id = nextHeadingId(plainText, seenCounts);
+      if (level === 2 && plainText) {
+        tocItems.push({ id, text: plainText });
+      }
+    }
+  }
+
+  return {
+    cleanedMarkdown: outputLines.join('\n'),
+    tocItems,
+    hasTocMarker,
+  };
+}
+
+function extractHastText(node: any): string {
+  if (!node || typeof node !== 'object') return '';
+  if (node.type === 'text' && typeof node.value === 'string') {
+    return node.value;
+  }
+  if (Array.isArray(node.children)) {
+    return node.children.map(extractHastText).join('');
+  }
+  return '';
+}
+
+function rehypeHeadingIds() {
+  return (tree: any) => {
+    const seenCounts = new Map<string, number>();
+    const walk = (node: any) => {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'element' && (node.tagName === 'h2' || node.tagName === 'h3')) {
+        const plainText = extractHastText(node).replace(/\s+/g, ' ').trim();
+        const id = nextHeadingId(plainText, seenCounts);
+        node.properties = {
+          ...(node.properties || {}),
+          id,
+        };
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+          walk(child);
+        }
+      }
+    };
+    walk(tree);
+  };
+}
+
+function scrollToHeadingId(id: string) {
+  if (!id || typeof document === 'undefined') return;
+  const target = document.getElementById(id);
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 type CalloutType =
@@ -420,104 +576,178 @@ const PreviewImage: React.FC<{
 };
 
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
+  const { isKraken } = useTheme();
   const safeContent = typeof content === 'string' ? content : '';
 
-  return (
-    <div className="prose-fibre">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkInteractiveDraft, remarkCallouts]}
-        rehypePlugins={[
-          rehypeRaw,
-          [rehypeSanitize, SANITIZE_SCHEMA],
-          rehypeSafeInlineStyles,
-          [rehypeKatex, { throwOnError: false, strict: false }],
-        ]}
-        components={{
-          // Interactive weaving draft & Weave app CTA embeds
-          ...({
-            'interactive-draft': () => <InteractiveWeavingDraft />,
-            'weave-callout': (props: Record<string, unknown>) => (
-              <WeaveAppCallout
-                title={typeof props.title === 'string' ? props.title : undefined}
-                description={
-                  typeof props.description === 'string' ? props.description : undefined
-                }
-                ctaLabel={typeof props.label === 'string' ? props.label : undefined}
-                href={typeof props.href === 'string' ? props.href : undefined}
-                compact={props.compact === 'true' || props.compact === true}
-              />
-            ),
-          } as Record<string, React.ComponentType<any>>),
-          div: ({ children, ...props }) => {
-            const record = props as Record<string, unknown>;
-            if (
-              record['data-draft'] !== undefined ||
-              record['data-weaving-draft'] !== undefined
-            ) {
-              return <InteractiveWeavingDraft />;
-            }
-            if (record['data-weave-callout'] !== undefined) {
-              return <WeaveAppCallout />;
-            }
-            return <div {...props}>{children}</div>;
-          },
-          table: ({ children, ...props }) => (
-            <div className="my-6 overflow-x-auto">
-              <table {...props}>{children}</table>
-            </div>
-          ),
-          h1: ({ children, ...props }) => (
-            <h1 {...props} className="prose-h1">
-              {children}
-            </h1>
-          ),
-          h2: ({ children, ...props }) => (
-            <h2 {...props} className="prose-h2">
-              {children}
-            </h2>
-          ),
-          h3: ({ children, ...props }) => (
-            <h3 {...props} className="prose-h3">
-              {children}
-            </h3>
-          ),
-          h4: ({ children, ...props }) => (
-            <h4 {...props} className="prose-h4">
-              {children}
-            </h4>
-          ),
-          a: ({ href, children, onClick, ...props }) => {
-            const safeHref =
-              typeof href === 'string' &&
-              (/^https?:\/\//i.test(href) || href.startsWith('#') || href.startsWith('/'))
-                ? href
-                : '#';
-            const sameBlogHashMatch = safeHref.match(
-              /^https?:\/\/blog\.projectfibre\.com\/(#\/.*)$/i
-            );
-            const isInternal = Boolean(sameBlogHashMatch) || safeHref.startsWith('#');
-            const external = safeHref.startsWith('http') && !sameBlogHashMatch;
+  const { cleanedMarkdown, tocItems, hasTocMarker } = useMemo(
+    () => prepareMarkdownAndToc(safeContent),
+    [safeContent]
+  );
 
-            return (
-              <a
-                {...props}
-                href={sameBlogHashMatch ? sameBlogHashMatch[1] : safeHref}
-                target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
-                onClick={(e) => {
-                  onClick?.(e);
-                  if (sameBlogHashMatch && !e.defaultPrevented) {
-                    e.preventDefault();
-                    window.location.hash = sameBlogHashMatch[1];
-                  } else if (isInternal && safeHref.startsWith('#') && !e.defaultPrevented) {
-                    window.location.hash = safeHref;
+  const showToc =
+    tocItems.length >= 3 || (hasTocMarker && tocItems.length >= 1);
+
+  return (
+    <div>
+      {showToc && (
+        <nav
+          aria-label="In This Guide"
+          data-toc="in-this-guide"
+          className={
+            isKraken
+              ? 'mb-8 rounded-2xl border border-border bg-card p-5 sm:p-6'
+              : 'mb-8 rounded-2xl border border-[#e8b4c8]/75 bg-[#fdf9fb] p-5 sm:p-6 shadow-xs'
+          }
+        >
+          <div
+            className={
+              isKraken
+                ? 'font-heading text-lg sm:text-xl text-foreground'
+                : 'font-heading text-lg sm:text-xl text-[#2d1f3d]'
+            }
+          >
+            In This Guide
+          </div>
+          <ol className="mt-3.5 space-y-2 list-none pl-0 m-0">
+            {tocItems.map((item, idx) => (
+              <li key={item.id} className="flex items-baseline gap-3">
+                <span
+                  aria-hidden="true"
+                  className={
+                    isKraken
+                      ? 'font-mono text-xs font-semibold tabular-nums text-muted-foreground shrink-0'
+                      : 'font-mono text-xs font-semibold tabular-nums text-[#2d1f3d]/70 shrink-0'
                   }
-                }}
-              >
+                >
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <a
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToHeadingId(item.id);
+                  }}
+                  className={
+                    isKraken
+                      ? 'font-heading text-base text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:opacity-80 transition-opacity'
+                      : 'font-heading text-base text-[#2d1f3d] underline decoration-[#e8b4c8] decoration-2 underline-offset-4 hover:decoration-[#2d1f3d] transition-colors'
+                  }
+                >
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <div className="prose-fibre">
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm, remarkMath, remarkInteractiveDraft, remarkCallouts]}
+          rehypePlugins={[
+            rehypeRaw,
+            [rehypeSanitize, SANITIZE_SCHEMA],
+            rehypeHeadingIds,
+            rehypeSafeInlineStyles,
+            [rehypeKatex, { throwOnError: false, strict: false }],
+          ]}
+          components={{
+            // Interactive weaving draft & Weave app CTA embeds
+            ...({
+              'interactive-draft': () => <InteractiveWeavingDraft />,
+              'weave-callout': (props: Record<string, unknown>) => (
+                <WeaveAppCallout
+                  title={typeof props.title === 'string' ? props.title : undefined}
+                  description={
+                    typeof props.description === 'string' ? props.description : undefined
+                  }
+                  ctaLabel={typeof props.label === 'string' ? props.label : undefined}
+                  href={typeof props.href === 'string' ? props.href : undefined}
+                  compact={props.compact === 'true' || props.compact === true}
+                />
+              ),
+            } as Record<string, React.ComponentType<any>>),
+            div: ({ children, ...props }) => {
+              const record = props as Record<string, unknown>;
+              if (
+                record['data-draft'] !== undefined ||
+                record['data-weaving-draft'] !== undefined
+              ) {
+                return <InteractiveWeavingDraft />;
+              }
+              if (record['data-weave-callout'] !== undefined) {
+                return <WeaveAppCallout />;
+              }
+              return <div {...props}>{children}</div>;
+            },
+            table: ({ children, ...props }) => (
+              <div className="my-6 overflow-x-auto">
+                <table {...props}>{children}</table>
+              </div>
+            ),
+            h1: ({ children, ...props }) => (
+              <h1 {...props} className="prose-h1">
                 {children}
-              </a>
-            );
-          },
+              </h1>
+            ),
+            h2: ({ children, ...props }) => (
+              <h2 {...props} className="prose-h2 scroll-mt-24">
+                {children}
+              </h2>
+            ),
+            h3: ({ children, ...props }) => (
+              <h3 {...props} className="prose-h3 scroll-mt-24">
+                {children}
+              </h3>
+            ),
+            h4: ({ children, ...props }) => (
+              <h4 {...props} className="prose-h4">
+                {children}
+              </h4>
+            ),
+            small: ({ children, ...props }) => (
+              <small {...props} className="text-[0.72em] leading-[1.4]">
+                {children}
+              </small>
+            ),
+            a: ({ href, children, onClick, ...props }) => {
+              const safeHref =
+                typeof href === 'string' &&
+                (/^https?:\/\//i.test(href) || href.startsWith('#') || href.startsWith('/'))
+                  ? href
+                  : '#';
+              const sameBlogHashMatch = safeHref.match(
+                /^https?:\/\/blog\.projectfibre\.com\/(#\/.*)$/i
+              );
+              const isRouteHash = Boolean(sameBlogHashMatch) || safeHref.startsWith('#/');
+              const isSectionAnchor =
+                safeHref.startsWith('#') && !safeHref.startsWith('#/');
+              const external = safeHref.startsWith('http') && !sameBlogHashMatch;
+
+              return (
+                <a
+                  {...props}
+                  href={sameBlogHashMatch ? sameBlogHashMatch[1] : safeHref}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  onClick={(e) => {
+                    onClick?.(e);
+                    if (e.defaultPrevented) return;
+                    if (sameBlogHashMatch) {
+                      e.preventDefault();
+                      window.location.hash = sameBlogHashMatch[1];
+                    } else if (isRouteHash) {
+                      window.location.hash = safeHref;
+                    } else if (isSectionAnchor) {
+                      e.preventDefault();
+                      scrollToHeadingId(safeHref.slice(1));
+                    }
+                  }}
+                >
+                  {children}
+                </a>
+              );
+            },
           img: ({ src, alt, ...props }) => (
             <PreviewImage src={src} alt={alt} imgProps={props} />
           ),
@@ -628,9 +858,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
           ),
           pre: ({ children, ...props }) => <pre {...props}>{children}</pre>,
         }}
-      >
-        {safeContent}
-      </ReactMarkdown>
+        >
+          {cleanedMarkdown}
+        </ReactMarkdown>
+      </div>
     </div>
   );
 };

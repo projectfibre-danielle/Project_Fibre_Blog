@@ -137,6 +137,17 @@ export const PostReader: React.FC<PostReaderProps> = ({
           <span>{post.category}</span>
           <span aria-hidden="true">·</span>
           <time dateTime={post.isoDate}>{post.publishedAt}</time>
+          {post.updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated{' '}
+                <time dateTime={post.updatedIsoDate || post.isoDate}>
+                  {post.updatedDate}
+                </time>
+              </span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">{post.readTimeMinutes} min read</span>
           {safeTags.length > 0 && (

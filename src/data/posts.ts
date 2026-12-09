@@ -173,6 +173,14 @@ function formatDisplayDate(isoDate: string): string {
   });
 }
 
+function formatReadableDate(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(trimmed)) {
+    return formatDisplayDate(trimmed.slice(0, 10));
+  }
+  return trimmed;
+}
+
 function normalizeIsoTimestamp(raw: unknown): string | undefined {
   if (typeof raw !== 'string' || !raw.trim()) return undefined;
   const trimmed = raw.trim();
@@ -311,32 +319,44 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
       : '';
   const quickAnswer = stripMarkdownAndHtml(rawQuickAnswer) || undefined;
 
-  const rawDateCandidate =
-    typeof record.isoDate === 'string' && record.isoDate.trim()
-      ? record.isoDate.trim()
+  const rawPublishDate =
+    typeof record.publishedDate === 'string' && record.publishedDate.trim()
+      ? record.publishedDate.trim()
       : typeof record.date === 'string' && record.date.trim()
       ? record.date.trim()
+      : typeof record.isoDate === 'string' && record.isoDate.trim()
+      ? record.isoDate.trim()
       : '';
 
-  const parsedDate = rawDateCandidate ? new Date(rawDateCandidate) : null;
-  const rawIsoDate = /^\d{4}-\d{2}-\d{2}/.test(rawDateCandidate)
-    ? rawDateCandidate.slice(0, 10)
+  const parsedDate = rawPublishDate ? new Date(rawPublishDate) : null;
+  const rawIsoDate = /^\d{4}-\d{2}-\d{2}/.test(rawPublishDate)
+    ? rawPublishDate.slice(0, 10)
     : parsedDate && !Number.isNaN(parsedDate.getTime())
     ? parsedDate.toISOString().slice(0, 10)
     : new Date().toISOString().slice(0, 10);
 
+  const rawUpdatedDate =
+    typeof record.updatedDate === 'string' && record.updatedDate.trim()
+      ? record.updatedDate.trim()
+      : undefined;
+
   const updatedIsoDate =
+    normalizeIsoTimestamp(rawUpdatedDate) ||
     normalizeIsoTimestamp(record.updatedAt) ||
     normalizeIsoTimestamp(record.dateModified) ||
     normalizeIsoTimestamp(record.modified) ||
     rawIsoDate;
 
+  const publishedDate = rawPublishDate || rawIsoDate;
   const publishedAt =
     typeof record.publishedAt === 'string' && record.publishedAt.trim()
       ? record.publishedAt.trim()
-      : rawDateCandidate && !/^\d{4}-\d{2}-\d{2}/.test(rawDateCandidate)
-      ? rawDateCandidate
+      : rawPublishDate
+      ? formatReadableDate(rawPublishDate)
       : formatDisplayDate(rawIsoDate);
+  const updatedDate = rawUpdatedDate
+    ? formatReadableDate(rawUpdatedDate)
+    : undefined;
 
   const rawReadTime = record.readTimeMinutes ?? record.readTime;
   const parsedReadTime =
@@ -399,6 +419,8 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
     dossierExcerpt,
     quickAnswer,
     category: normalizeCategory(record.category ?? record.type),
+    publishedDate,
+    updatedDate,
     publishedAt,
     isoDate: rawIsoDate,
     updatedIsoDate,

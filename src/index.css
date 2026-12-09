@@ -236,6 +236,7 @@
     color: hsl(var(--foreground));
     font-family: var(--font-body);
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 220ms ease, color 220ms ease;
@@ -766,6 +767,7 @@ a.bg-primary:hover {
   margin-bottom: 0.85rem;
   padding-bottom: 0.4rem;
   border-bottom: 1px solid hsla(var(--border) / 0.4);
+  scroll-margin-top: 6rem;
 }
 
 .prose-fibre h3,
@@ -773,6 +775,7 @@ a.bg-primary:hover {
   font-size: clamp(1.2rem, 1.8vw, 1.45rem);
   margin-top: 1.65rem;
   margin-bottom: 0.65rem;
+  scroll-margin-top: 6rem;
 }
 
 .prose-fibre h4,

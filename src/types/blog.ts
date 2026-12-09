@@ -45,6 +45,8 @@ export interface BlogPost {
   dossierExcerpt: string;
   quickAnswer?: string;
   category: CraftCategory;
+  publishedDate: string;
+  updatedDate?: string;
   publishedAt: string;
   isoDate: string;
   updatedIsoDate?: string;
