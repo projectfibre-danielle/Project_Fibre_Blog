@@ -12,6 +12,7 @@ import { BlogPost } from '../types/blog';
 import { FolderCard } from './FolderCard';
 import { GiscusComments } from './GiscusComments';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { NewsletterForm } from './NewsletterForm';
 import { ResilientImage } from './ResilientImage';
 import { WeaveAppCallout } from './WeaveAppCallout';
 
@@ -380,6 +381,11 @@ export const PostReader: React.FC<PostReaderProps> = ({
           </div>
         </FolderCard>
       </section>
+
+      {/* Native Kit Newsletter Signup */}
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-12 mt-12">
+        <NewsletterForm />
+      </div>
 
       {/* Reader Comments via Giscus (GitHub Discussions) */}
       <GiscusComments

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { FolderCard } from './components/FolderCard';
 import { Header, NavDestination } from './components/Header';
+import { NewsletterForm } from './components/NewsletterForm';
 import { ResilientImage } from './components/ResilientImage';
 import { LoadingScreen, NotFound404 } from './components/SquirrelIllustrations';
 import { useTheme } from './context/ThemeContext';
@@ -1034,6 +1035,14 @@ export default function App() {
                   </FolderCard>
                 </div>
               </FolderCard>
+            </section>
+
+            {/* Kit Newsletter Signup inside Manila Folder */}
+            <section
+              aria-label="Newsletter signup"
+              className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 pb-16 sm:pb-20"
+            >
+              <NewsletterForm />
             </section>
           </>
         )}
