@@ -556,7 +556,7 @@ export default function App() {
                         </h2>
 
                         <p className="text-sm sm:text-base text-card-foreground/90 leading-relaxed pt-1">
-                          A web based browser application for making weaving drafts for multishaft looms. Project Fibre: Weave does have options for ombre and marled yarn. Make your own drafts today, save it as a png image or as an editable .wif file, or save it to your own account to store it on the cloud.
+                          Project Fibre: Weave is a free, browser-based weaving draft editor built for fiddly handed fiber fanatics and weavers who think in grids. Draft 2–16 shaft, 2–18 treadle patterns across interactive threading, tie-up, and treadling grids, import and export .WIF files, simulate live drawdowns, and calculate warp and weft yardage with the yarn stash calculator.
                         </p>
                       </div>
 
@@ -1030,7 +1030,7 @@ export default function App() {
                     bodyClassName="p-5"
                   >
                     <p className="text-sm leading-relaxed opacity-90">
-                      A web based browser application for making weaving drafts for multishaft looms with ombre and marled yarn options, PNG/.wif export, and cloud account saving.
+                      Project Fibre: Weave is a free, browser-based weaving draft editor built for fiddly handed fiber fanatics and weavers who think in grids. Draft 2–16 shaft, 2–18 treadle patterns across interactive threading, tie-up, and treadling grids, import and export .WIF files, simulate live drawdowns, and calculate warp and weft yardage with the yarn stash calculator.
                     </p>
                   </FolderCard>
                 </div>

@@ -140,7 +140,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
             </h2>
 
             <p className="mt-2.5 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl">
-              Be the first to know when new posts, loom guides, and fibre arts tools
+              Be the first to know when new posts, weaving draft guides, and fibre arts tools
               go live. No spam, unsubscribe anytime.
             </p>
 
