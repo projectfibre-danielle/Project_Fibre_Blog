@@ -13,7 +13,7 @@ interface WeaveAppCalloutProps {
 export const WeaveAppCallout: React.FC<WeaveAppCalloutProps> = ({
   title = 'Draft & calculate this weave interactively',
   description = 'Test threading, tie-up, treadling, ombre or marled palettes, and automatic warp/weft yardage directly in Project Fibre: Weave.',
-  ctaLabel = 'Open this draft in Project Fibre: Weave',
+  ctaLabel = 'Make a draft in Project Fibre: Weave',
   href = 'https://weave.projectfibre.com',
   compact = false,
   className = '',
@@ -31,7 +31,7 @@ export const WeaveAppCallout: React.FC<WeaveAppCalloutProps> = ({
         <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
           <Layers size={15} className="text-primary shrink-0" />
           <span>
-            Want to edit this structure or calculate warp &amp; weft yardage?
+            Want to try making a draft or calculate warp and weft yardage?
           </span>
         </div>
 
