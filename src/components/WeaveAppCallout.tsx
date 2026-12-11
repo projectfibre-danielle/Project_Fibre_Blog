@@ -39,10 +39,10 @@ export const WeaveAppCallout: React.FC<WeaveAppCalloutProps> = ({
           href={safeHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full glossy-primary text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full glossy-primary bg-primary text-primary-foreground hover:text-primary-foreground focus-visible:text-primary-foreground active:text-primary-foreground no-underline text-xs font-semibold whitespace-nowrap shrink-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring"
         >
           <span>{ctaLabel}</span>
-          <ArrowUpRight size={14} />
+          <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </aside>
     );
@@ -71,19 +71,19 @@ export const WeaveAppCallout: React.FC<WeaveAppCalloutProps> = ({
           href={safeHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glossy-primary text-xs sm:text-sm font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glossy-primary bg-primary text-primary-foreground hover:text-primary-foreground focus-visible:text-primary-foreground active:text-primary-foreground no-underline text-xs sm:text-sm font-semibold whitespace-nowrap active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring"
         >
           <span>{ctaLabel}</span>
-          <ArrowUpRight size={15} />
+          <ArrowUpRight size={15} aria-hidden="true" />
         </a>
         <a
           href="https://projectfibre.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full glossy-secondary text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full glossy-secondary text-secondary-foreground hover:text-secondary-foreground focus-visible:text-secondary-foreground active:text-secondary-foreground no-underline text-xs font-semibold whitespace-nowrap active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring"
         >
           <span>Project Fibre</span>
-          <ArrowUpRight size={14} />
+          <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
     </aside>
