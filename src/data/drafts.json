@@ -1,5 +1,23 @@
 [
   {
+    "draftId": "106ca36b-3828-4cce-b446-4a0a0cb4029c",
+    "activeDraftId": "106ca36b-3828-4cce-b446-4a0a0cb4029c",
+    "editingId": null,
+    "title": "Double Width Double Weave With Eight Shafts",
+    "slug": "double-width-double-weave-with-eight-shafts",
+    "date": "2026-12-12",
+    "publishedDate": null,
+    "updatedDate": "",
+    "setUpdatedDate": false,
+    "categoryTags": "Weaving, weaving draft, wifs, double width weaving, double weave",
+    "summary": "",
+    "content": "## Introduction to Double Width Weaving With Eight Shafts & Beyond\n\n<div style=\"text-indent: 2em\">\n\nIn my earlier post, [Double Width Double Weave With Four Shafts](https://blog.projectfibre.com/#/post/double-width-double-weave-with-four-shafts), I wrote about the very basics of double width weaving. If you're brand new to double width weaving, I recommend starting there and then coming back to this post! If you've woven double width before and have wanted to learn more about how to take any four shaft, four treadle draft and turn it into an 8 shaft, 8 treadle double width double weave draft, then you should continue reading.\n\n</div>\n\n<div style=\"text-indent: 2em\">\n\nBefore I continue to how to translate any four shaft draft into an 8 shaft double width double weave draft I do want to go over some of the basic principles of double width weaving.\n\n</div>\n\n- Double width weaves are woven with a top layer and a bottom layer connected at one side called the fold. Usually the fabric is woven in the shape of a C, with the weaver moving from the top layer to the bottom layer, back across the bottom layer, and then back over the top layer in a T-B-B-T formation or in reverse order of B-T-T-B.\n- Double width weaves require twice as many shafts as the single layer version of a draft. Thus a four shaft loom can weave tabby as a double width weave, but at least 8 shafts are required to weave 2/2 twill, 3/1 twill, and 1/3 twill as a double width double weave.\n\n## About Project Fibre: Weave's Double Width Function\n\nI made Project Fibre:Weave, an online weaving draft making application to help resolve weavers problems so that they could weave more, and also enjoy making more of their own drafts.\n\n## Eight Shaft & Beyond Double Width Threading and Tie-Up Strategies\n\nThere are two primary ways that a person can go about translating a four shaft draft pattern into an 8 shaft double width double weave pattern. **The first is to assign all of the odd shafts to the top layer and all of the even shafts to the bottom layer.** You could also reverse that order so that all odd shafts are assigned to the bottom layer and all of the even shafts are assigned to the top layer. This strategy is great for simple drafts such as 2/2 twill. With this method of all odd shafts (1,3, 5, & 7) being assigned to the top layer and all even shafts (2, 4, 6, & 8) being assigned to the bottom layer you can keep a straight draw for threading. If you do so I would recommend doing a tie up that allows to maintain a straight draw treadling. You would do so by assigning the treadles as follows:\n\n1. Top layer\n2. Bottom Layer\n3. Bottom Layer\n4. Top Layer\n5. Top Layer\n6. Bottom Layer\n7. Bottom Layer\n8. Top Layer\n\nOr if you prefer starting your double width weaving projects on the bottom layer you would inverse that to a B-T-T-B-T-T-B layout. This makes both the threading and the treadling very simple.\n\nThe other primary method for going about translating a four shaft draft into an 8 shaft double width double weave (or an 8 shaft draft into a 16 shaft double width double weave) is to divide your shafts in half for assigning the top and bottom layers, and to do the same for your treadle peddles. **So for example you would assign shafts 1-4 to the top layer and shafts 5-8 to the top layer. Treadle peddles 1-4 would be for the top layer and treadles 5-8 would be for the bottom layer.** I prefer this method for more complex threading and treadling such as",
+    "createdAt": null,
+    "savedAt": "2026-12-12T22:40:40.719Z",
+    "publishedAt": null,
+    "syncedAt": "2026-12-12T22:40:43.778Z"
+  },
+  {
     "draftId": "caf430c5-3228-4a65-8792-ae15a35fef61",
     "activeDraftId": "caf430c5-3228-4a65-8792-ae15a35fef61",
     "editingId": "b267b7d7-8e62-4447-a5eb-8b8710c7aabd",
