@@ -1,23 +1,5 @@
 [
   {
-    "draftId": "0dd5fa48-2b45-469d-ad2f-7bf0c3f97e62",
-    "activeDraftId": "0dd5fa48-2b45-469d-ad2f-7bf0c3f97e62",
-    "editingId": "b267b7d7-8e62-4447-a5eb-8b8710c7aabd",
-    "title": "Double Width Double Weave With Four Shafts",
-    "slug": "double-width-double-weave-with-four-shafts",
-    "date": "2026-12-07",
-    "publishedDate": "2026-12-07",
-    "updatedDate": "2026-12-11",
-    "setUpdatedDate": true,
-    "categoryTags": "Weaving, Weaving Drafts, WIFs, Educational, Double Width Weaving",
-    "summary": "It is entirely possible to weave double the amount of weaving width you have with your loom. Double Width is a type of double weave where a weaver weaves a 2 layer cloth that's connected on one side, called the fold.",
-    "content": "<div style=\"text-align: center\">\n\n# Weaving Wide: Double Width Double Weave on 4 Shafts\n\nFor many weavers, we're working with looms that are narrower than the finished width we want for a project—which is why it's wonderful that you can weave up to twice the width your loom normally allows using **double width double weave**.\n\n</div>\n\nThe first time I ever wove a double width double weave project was on a Mayan backstrap loom using two rigid heddles and two pick-up sticks, because the loom I would have normally used at that time had a rug on it and I needed a blanket made quickly. <small>(It was also my first time using rigid heddles—they were made out of cardboard, love, and a very real need to finish a blanket within a week.)</small> It was then that I fell in love with double width weaving. From my second double width project, I fell in love with tartans and knew I wanted a bigger loom that allowed more easily for twills, which eventually led to building my own 8-shaft loom.\n\nTo weave a double width project, you need **twice as many shafts** as a single-width project:\n\n* **Plain weave (tabby):** Requires 2 shafts for single width $\\rightarrow$ **4 shafts** for double width.\n* **2/2 or 3/1 twill:** Requires 4 shafts for single width $\\rightarrow$ **8 shafts** for double width.\nIn this guide, we'll cover how double width double weave works and walk through five 4-shaft plain-weave drafts you can weave on a 4-shaft loom (including rising-shaft and sinking-shaft setups). *(Have an 8-shaft loom? Check out Part 2 on 8-Shaft Double Width Double Weave for twills and more complex structures.)*\n\n## How a Double Width Double Weave Cloth Is Woven\n\nA double width project is woven in a **C-shape**—like a folded sheet—with two open selvedges on one side and a connected fold on the other. I usually start my picks on the right side (the same direction we read threading in a draft), so I prefer keeping my open selvedges on the right and the connected fold on the left.\n\nTo weave two separate layers connected along one side using a single warp, double width projects are typically woven in a **Top, Bottom, Bottom, Top (T-B-B-T)** pick sequence:\n\n1. **Pick 1 (Top):** Weave from the top selvedge to the fold.\n2. **Pick 2 (Bottom):** Continue from the fold across the bottom layer to the bottom selvedge.\n3. **Pick 3 (Bottom):** Weave from the bottom selvedge back to the fold.\n4. **Pick 4 (Top):** Continue from the fold across the top layer back to the top selvedge.\n\nWhen constructing a draft, keep one crucial detail in mind: as your weft travels around the fold from the top layer to the bottom layer, **the bottom layer is a continuation of the back side of the top layer**. If you were to lift the top layer at the loom to peek underneath, you wouldn't see the front face of the top layer cloth—you would see the underside (back) of your fabric continuing around the fold. Understanding how that cloth unfolds will make drafting your own double width patterns much easier.\n\n",
-    "createdAt": "2026-12-11T23:17:23.176Z",
-    "savedAt": "2026-12-12T00:17:22.507Z",
-    "publishedAt": null,
-    "syncedAt": "2026-12-12T00:17:25.854Z"
-  },
-  {
     "draftId": "caf430c5-3228-4a65-8792-ae15a35fef61",
     "activeDraftId": "caf430c5-3228-4a65-8792-ae15a35fef61",
     "editingId": "b267b7d7-8e62-4447-a5eb-8b8710c7aabd",
