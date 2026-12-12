@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -33,7 +33,7 @@ export const PostReader: React.FC<PostReaderProps> = ({
   onBack,
   onSelectPost,
 }) => {
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -41,14 +41,17 @@ export const PostReader: React.FC<PostReaderProps> = ({
 
   useEffect(() => {
     const handleScroll = () => {
+      const bar = progressBarRef.current;
+      if (!bar) return;
       const scrollTop = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
       if (docHeight <= 0) {
-        setScrollProgress(0);
+        bar.style.transform = 'scaleX(0)';
         return;
       }
-      setScrollProgress(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)));
+      const ratio = Math.min(1, Math.max(0, scrollTop / docHeight));
+      bar.style.transform = `scaleX(${ratio})`;
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
@@ -101,8 +104,9 @@ export const PostReader: React.FC<PostReaderProps> = ({
         aria-hidden="true"
       >
         <div
+          ref={progressBarRef}
           className="h-full bg-primary transition-transform duration-100 origin-left"
-          style={{ transform: `scaleX(${scrollProgress / 100})` }}
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 

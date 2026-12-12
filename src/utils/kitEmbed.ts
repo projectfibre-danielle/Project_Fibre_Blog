@@ -251,8 +251,16 @@ export function sanitizeKitFormHtml(rawFormHtml: string): string | null {
     }
   };
 
+  // Preserve any sibling <style> rules placed adjacent to <form>
+  const extraStyles: string[] = [];
+  for (const child of Array.from(doc.body.children)) {
+    if (child.tagName.toLowerCase() === 'style') {
+      extraStyles.push(`<style>${sanitizeCssUrlCalls(child.textContent || '')}</style>`);
+    }
+  }
+
   sanitizeNode(formEl);
-  return formEl.outerHTML;
+  return `${extraStyles.join('')}${formEl.outerHTML}`;
 }
 
 interface FenceRange {
@@ -309,7 +317,7 @@ export function extractVerifiedKitEmbeds(markdown: string): {
   const embeds: KitEmbedData[] = [];
 
   const tokenRegex =
-    /(<script\b[^>]*>[\s\S]*?<\/script>(?:\s*<form\b[^>]*>[\s\S]*?<\/form>)?)|(<form\b[^>]*>[\s\S]*?<\/form>(?:\s*<script\b[^>]*>[\s\S]*?<\/script>)?)/gi;
+    /(?:<style\b[^>]*>[\s\S]*?<\/style>\s*)?(?:<script\b[^>]*>[\s\S]*?<\/script>(?:\s*(?:<style\b[^>]*>[\s\S]*?<\/style>\s*)?<form\b[^>]*>[\s\S]*?<\/form>(?:\s*<style\b[^>]*>[\s\S]*?<\/style>)?)?|<form\b[^>]*>[\s\S]*?<\/form>(?:\s*<style\b[^>]*>[\s\S]*?<\/style>)?(?:\s*<script\b[^>]*>[\s\S]*?<\/script>)?)/gi;
 
   let result = '';
   let lastIndex = 0;
@@ -321,6 +329,8 @@ export function extractVerifiedKitEmbeds(markdown: string): {
     }
 
     const fullBlock = match[0];
+    if (!fullBlock.trim()) continue;
+
     const scripts: KitScriptSpec[] = [];
     let formHtml: string | undefined;
 
@@ -345,7 +355,7 @@ export function extractVerifiedKitEmbeds(markdown: string): {
             scripts.push(parsed);
           }
         }
-        formHtml = formMatch[0].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+        formHtml = fullBlock.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').trim();
       }
     }
 
@@ -361,7 +371,18 @@ export function extractVerifiedKitEmbeds(markdown: string): {
     });
 
     result += markdown.slice(lastIndex, match.index);
-    result += `\n\n<kit-embed data-kit-idx="${idx}"></kit-embed>\n\n`;
+    const lastNl = result.lastIndexOf('\n');
+    const linePrefix = result.slice(lastNl + 1);
+    const isBlockquoteLine = /^\s*(?:>[ \t]*)+$/.test(linePrefix);
+    const placeholder = `<kit-embed data-kit-idx="${idx}"></kit-embed>`;
+
+    if (isBlockquoteLine) {
+      result += placeholder;
+    } else if (linePrefix.trim() === '') {
+      result += `${placeholder}`;
+    } else {
+      result += `\n${placeholder}\n`;
+    }
     lastIndex = match.index + fullBlock.length;
   }
 

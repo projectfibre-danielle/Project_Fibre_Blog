@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   isAllowedKitScriptUrl,
   KitEmbedData,
@@ -9,14 +9,33 @@ interface KitEmbedProps {
   embed: KitEmbedData;
 }
 
-export const KitEmbed: React.FC<KitEmbedProps> = ({ embed }) => {
+const KitEmbedInner: React.FC<KitEmbedProps> = ({ embed }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const mountedSignatureRef = useRef<string | null>(null);
+
+  const embedSignature = useMemo(
+    () =>
+      JSON.stringify({
+        formHtml: embed.formHtml ?? '',
+        scripts: embed.scripts,
+      }),
+    [embed.formHtml, embed.scripts]
+  );
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
+    // Avoid tearing down an active Kit form if the signature has not changed
+    if (
+      mountedSignatureRef.current === embedSignature &&
+      container.childNodes.length > 0
+    ) {
+      return;
+    }
+
     container.innerHTML = '';
+    mountedSignatureRef.current = embedSignature;
 
     if (embed.formHtml) {
       const sanitizedHtml = sanitizeKitFormHtml(embed.formHtml);
@@ -43,15 +62,18 @@ export const KitEmbed: React.FC<KitEmbedProps> = ({ embed }) => {
     }
 
     return () => {
+      mountedSignatureRef.current = null;
       container.innerHTML = '';
     };
-  }, [embed]);
+  }, [embedSignature, embed.formHtml, embed.scripts]);
 
   return (
     <div
       ref={containerRef}
       data-kit-embed={embed.id}
-      className="not-prose my-8 w-full overflow-x-auto"
+      className="not-prose my-8 w-full"
     />
   );
 };
+
+export const KitEmbed = React.memo(KitEmbedInner);

@@ -34,6 +34,7 @@ function stripMarkdownAndHtml(raw: string): string {
     .replace(/<interactive-draft[^>]*>[\s\S]*?<\/interactive-draft>/gi, ' ')
     .replace(/<weave-callout[^>]*>[\s\S]*?<\/weave-callout>/gi, ' ')
     .replace(/<kit-embed[^>]*>[\s\S]*?<\/kit-embed>/gi, ' ')
+    .replace(/<kit-form[^>]*>[\s\S]*?<\/kit-form>/gi, ' ')
     .replace(/<form[\s\S]*?<\/form>/gi, ' ')
     .replace(/<iframe[\s\S]*?<\/iframe>/gi, ' ')
     .replace(/<video[\s\S]*?<\/video>/gi, ' ')

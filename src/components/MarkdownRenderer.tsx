@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -7,10 +7,11 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
 import { AlertOctagon, AlertTriangle, ImageOff, Info, Lightbulb, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { extractVerifiedKitEmbeds } from '../utils/kitEmbed';
+import { extractVerifiedKitEmbeds, KitEmbedData } from '../utils/kitEmbed';
 import { resolvePostAssetUrl } from '../utils/media';
 import { InteractiveWeavingDraft } from './InteractiveWeavingDraft';
 import { KitEmbed } from './KitEmbed';
+import { KitFormCard } from './KitFormCard';
 import { WeaveAppCallout } from './WeaveAppCallout';
 
 interface MarkdownRendererProps {
@@ -455,6 +456,7 @@ const SANITIZE_SCHEMA = {
       'td',
       'caption',
       'kit-embed',
+      'kit-form',
       'interactive-draft',
       'weave-callout',
     ])
@@ -509,6 +511,15 @@ const SANITIZE_SCHEMA = {
       'data-callout',
     ],
     'kit-embed': ['dataKitIdx', 'data-kit-idx'],
+    'kit-form': [
+      'action',
+      'title',
+      'description',
+      'buttonLabel',
+      'button-label',
+      'successMessage',
+      'success-message',
+    ],
     'interactive-draft': ['dataDraft', 'data-draft'],
     'weave-callout': ['title', 'description', 'label', 'href', 'compact'],
     code: [
@@ -667,7 +678,281 @@ const PreviewImage: React.FC<{
   );
 };
 
-export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
+const KitEmbedContext = createContext<KitEmbedData[]>([]);
+
+const KitEmbedSlot: React.FC<Record<string, unknown>> = (props) => {
+  const kitEmbeds = useContext(KitEmbedContext);
+  const rawIdx = props['data-kit-idx'] ?? props.dataKitIdx;
+  const idx =
+    typeof rawIdx === 'string' || typeof rawIdx === 'number'
+      ? Number(rawIdx)
+      : -1;
+  const embed =
+    Number.isInteger(idx) && idx >= 0 ? kitEmbeds[idx] : undefined;
+  if (!embed) return null;
+  return <KitEmbed embed={embed} />;
+};
+
+const KitFormSlot: React.FC<Record<string, unknown>> = (props) => {
+  const rawBtnLabel = props['button-label'] ?? props.buttonLabel;
+  const rawSuccess = props['success-message'] ?? props.successMessage;
+  return (
+    <KitFormCard
+      action={typeof props.action === 'string' ? props.action : undefined}
+      title={typeof props.title === 'string' ? props.title : undefined}
+      description={
+        typeof props.description === 'string' ? props.description : undefined
+      }
+      buttonLabel={typeof rawBtnLabel === 'string' ? rawBtnLabel : undefined}
+      successMessage={typeof rawSuccess === 'string' ? rawSuccess : undefined}
+    />
+  );
+};
+
+const WeaveCalloutSlot: React.FC<Record<string, unknown>> = (props) => (
+  <WeaveAppCallout
+    title={typeof props.title === 'string' ? props.title : undefined}
+    description={
+      typeof props.description === 'string' ? props.description : undefined
+    }
+    ctaLabel={typeof props.label === 'string' ? props.label : undefined}
+    href={typeof props.href === 'string' ? props.href : undefined}
+    compact={props.compact === 'true' || props.compact === true}
+  />
+);
+
+const REMARK_PLUGINS: any[] = [
+  remarkGfm,
+  remarkMath,
+  remarkInteractiveDraft,
+  remarkCallouts,
+];
+
+const REHYPE_PLUGINS: any[] = [
+  rehypeRaw,
+  [rehypeSanitize, SANITIZE_SCHEMA],
+  rehypeHeadingIds,
+  rehypeSafeInlineStyles,
+  [rehypeKatex, { throwOnError: false, strict: false }],
+];
+
+// Module-level constant keeps React component identities stable across renders
+// so active Kit JS/HTML embeds never unmount and disappear on scroll or state updates.
+const MARKDOWN_COMPONENTS: Record<string, React.ComponentType<any>> = {
+  'kit-embed': KitEmbedSlot,
+  'kit-form': KitFormSlot,
+  'interactive-draft': InteractiveWeavingDraft,
+  'weave-callout': WeaveCalloutSlot,
+  p: ({ node, children, ...props }) => {
+    const hasCustomBlockEmbed =
+      Array.isArray(node?.children) &&
+      node.children.some(
+        (c: any) =>
+          c?.type === 'element' &&
+          (c.tagName === 'kit-embed' ||
+            c.tagName === 'kit-form' ||
+            c.tagName === 'interactive-draft' ||
+            c.tagName === 'weave-callout')
+      );
+    if (hasCustomBlockEmbed) {
+      return <>{children}</>;
+    }
+    return <p {...props}>{children}</p>;
+  },
+  div: ({ children, ...props }) => {
+    const record = props as Record<string, unknown>;
+    if (
+      record['data-draft'] !== undefined ||
+      record['data-weaving-draft'] !== undefined
+    ) {
+      return <InteractiveWeavingDraft />;
+    }
+    if (record['data-weave-callout'] !== undefined) {
+      return <WeaveAppCallout />;
+    }
+    return <div {...props}>{children}</div>;
+  },
+  table: ({ children, ...props }) => (
+    <div className="my-6 overflow-x-auto">
+      <table {...props}>{children}</table>
+    </div>
+  ),
+  h1: ({ children, ...props }) => (
+    <h1 {...props} className="prose-h1">
+      {children}
+    </h1>
+  ),
+  h2: ({ children, ...props }) => (
+    <h2 {...props} className="prose-h2 scroll-mt-24">
+      {children}
+    </h2>
+  ),
+  h3: ({ children, ...props }) => (
+    <h3 {...props} className="prose-h3 scroll-mt-24">
+      {children}
+    </h3>
+  ),
+  h4: ({ children, ...props }) => (
+    <h4 {...props} className="prose-h4">
+      {children}
+    </h4>
+  ),
+  small: ({ children, ...props }) => (
+    <small {...props} className="text-[0.72em] leading-[1.4]">
+      {children}
+    </small>
+  ),
+  a: ({ href, children, onClick, ...props }) => {
+    const safeHref =
+      typeof href === 'string' &&
+      (/^https?:\/\//i.test(href) || href.startsWith('#') || href.startsWith('/'))
+        ? href
+        : '#';
+    const sameBlogHashMatch = safeHref.match(
+      /^https?:\/\/blog\.projectfibre\.com\/(#\/.*)$/i
+    );
+    const isRouteHash = Boolean(sameBlogHashMatch) || safeHref.startsWith('#/');
+    const isSectionAnchor =
+      safeHref.startsWith('#') && !safeHref.startsWith('#/');
+    const external = safeHref.startsWith('http') && !sameBlogHashMatch;
+
+    return (
+      <a
+        {...props}
+        href={sameBlogHashMatch ? sameBlogHashMatch[1] : safeHref}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noopener noreferrer' : undefined}
+        onClick={(e) => {
+          onClick?.(e);
+          if (e.defaultPrevented) return;
+          if (sameBlogHashMatch) {
+            e.preventDefault();
+            window.location.hash = sameBlogHashMatch[1];
+          } else if (isRouteHash) {
+            window.location.hash = safeHref;
+          } else if (isSectionAnchor) {
+            e.preventDefault();
+            scrollToHeadingId(safeHref.slice(1));
+          }
+        }}
+      >
+        {children}
+      </a>
+    );
+  },
+  img: ({ src, alt, ...props }) => (
+    <PreviewImage src={src} alt={alt} imgProps={props} />
+  ),
+  iframe: ({ src, title, width, height }) => {
+    if (!isAllowedIframeSrc(src)) {
+      return null;
+    }
+    const parsedHeight =
+      typeof height === 'string' || typeof height === 'number'
+        ? Number(height)
+        : 0;
+    const safeTitle =
+      typeof title === 'string' && title.trim()
+        ? title.trim()
+        : 'Embedded video';
+    return (
+      <div className="my-6">
+        <div
+          className={
+            parsedHeight > 0
+              ? 'overflow-hidden rounded-2xl border border-border/70 bg-black shadow-md'
+              : 'aspect-video w-full overflow-hidden rounded-2xl border border-border/70 bg-black shadow-md'
+          }
+        >
+          <iframe
+            src={src}
+            title={safeTitle}
+            width={width || '100%'}
+            height={
+              parsedHeight > 0
+                ? Math.min(Math.max(parsedHeight, 200), 720)
+                : undefined
+            }
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="h-full w-full block border-0"
+          />
+        </div>
+        {safeTitle !== 'Embedded video' && (
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            {safeTitle}
+          </p>
+        )}
+      </div>
+    );
+  },
+  video: ({ src, title, poster, children, ...props }) => {
+    const safeSrc = resolvePostAssetUrl(src);
+    const safePoster = resolvePostAssetUrl(poster);
+    if (!safeSrc && !children) {
+      return null;
+    }
+    const safeTitle =
+      typeof title === 'string' && title.trim() ? title.trim() : '';
+    return (
+      <div className="my-6">
+        <video
+          {...props}
+          controls
+          src={safeSrc}
+          poster={safePoster}
+          className="w-full rounded-2xl border border-border/70 bg-black shadow-md"
+        >
+          {children}
+        </video>
+        {safeTitle && safeTitle !== 'Embedded video' && (
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            {safeTitle}
+          </p>
+        )}
+      </div>
+    );
+  },
+  source: ({ src, type }) => {
+    const safeSrc = resolvePostAssetUrl(src);
+    if (!safeSrc) return null;
+    return <source src={safeSrc} type={type} />;
+  },
+  blockquote: ({ children, ...props }) => {
+    const rawCallout = (props as Record<string, unknown>)['data-callout'];
+    if (typeof rawCallout === 'string' && rawCallout in CALLOUT_STYLES) {
+      const style = CALLOUT_STYLES[rawCallout as CalloutType];
+      const Icon = style.Icon;
+      return (
+        <aside
+          aria-label={style.label}
+          data-callout={rawCallout}
+          className={`my-6 p-5 sm:p-6 rounded-2xl border backdrop-blur-sm ${style.container}`}
+        >
+          <div
+            className={`flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider mb-2 ${style.titleColor}`}
+          >
+            <Icon size={15} />
+            <span>{style.label}</span>
+          </div>
+          <div className="text-[15px] leading-relaxed [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+            {children}
+          </div>
+        </aside>
+      );
+    }
+
+    return <blockquote {...props}>{children}</blockquote>;
+  },
+  code: ({ className, children, ...props }) => (
+    <code {...props} className={className}>
+      {children}
+    </code>
+  ),
+  pre: ({ children, ...props }) => <pre {...props}>{children}</pre>,
+};
+
+const MarkdownRendererInner: React.FC<MarkdownRendererProps> = ({ content }) => {
   const { isKraken } = useTheme();
   const safeContent = typeof content === 'string' ? content : '';
 
@@ -739,253 +1024,18 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
       )}
 
       <div className="prose-fibre">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm, remarkMath, remarkInteractiveDraft, remarkCallouts]}
-          rehypePlugins={[
-            rehypeRaw,
-            [rehypeSanitize, SANITIZE_SCHEMA],
-            rehypeHeadingIds,
-            rehypeSafeInlineStyles,
-            [rehypeKatex, { throwOnError: false, strict: false }],
-          ]}
-          components={{
-            // Interactive weaving draft, Weave app CTA & verified Kit newsletter embeds
-            ...({
-              'kit-embed': (props: Record<string, unknown>) => {
-                const rawIdx = props['data-kit-idx'] ?? props.dataKitIdx;
-                const idx =
-                  typeof rawIdx === 'string' || typeof rawIdx === 'number'
-                    ? Number(rawIdx)
-                    : -1;
-                const embed =
-                  Number.isInteger(idx) && idx >= 0 ? kitEmbeds[idx] : undefined;
-                if (!embed) return null;
-                return <KitEmbed embed={embed} />;
-              },
-              'interactive-draft': () => <InteractiveWeavingDraft />,
-              'weave-callout': (props: Record<string, unknown>) => (
-                <WeaveAppCallout
-                  title={typeof props.title === 'string' ? props.title : undefined}
-                  description={
-                    typeof props.description === 'string' ? props.description : undefined
-                  }
-                  ctaLabel={typeof props.label === 'string' ? props.label : undefined}
-                  href={typeof props.href === 'string' ? props.href : undefined}
-                  compact={props.compact === 'true' || props.compact === true}
-                />
-              ),
-            } as Record<string, React.ComponentType<any>>),
-            p: ({ node, children, ...props }) => {
-              const hasCustomBlockEmbed =
-                Array.isArray(node?.children) &&
-                node.children.some(
-                  (c: any) =>
-                    c?.type === 'element' &&
-                    (c.tagName === 'kit-embed' ||
-                      c.tagName === 'interactive-draft' ||
-                      c.tagName === 'weave-callout')
-                );
-              if (hasCustomBlockEmbed) {
-                return <>{children}</>;
-              }
-              return <p {...props}>{children}</p>;
-            },
-            div: ({ children, ...props }) => {
-              const record = props as Record<string, unknown>;
-              if (
-                record['data-draft'] !== undefined ||
-                record['data-weaving-draft'] !== undefined
-              ) {
-                return <InteractiveWeavingDraft />;
-              }
-              if (record['data-weave-callout'] !== undefined) {
-                return <WeaveAppCallout />;
-              }
-              return <div {...props}>{children}</div>;
-            },
-            table: ({ children, ...props }) => (
-              <div className="my-6 overflow-x-auto">
-                <table {...props}>{children}</table>
-              </div>
-            ),
-            h1: ({ children, ...props }) => (
-              <h1 {...props} className="prose-h1">
-                {children}
-              </h1>
-            ),
-            h2: ({ children, ...props }) => (
-              <h2 {...props} className="prose-h2 scroll-mt-24">
-                {children}
-              </h2>
-            ),
-            h3: ({ children, ...props }) => (
-              <h3 {...props} className="prose-h3 scroll-mt-24">
-                {children}
-              </h3>
-            ),
-            h4: ({ children, ...props }) => (
-              <h4 {...props} className="prose-h4">
-                {children}
-              </h4>
-            ),
-            small: ({ children, ...props }) => (
-              <small {...props} className="text-[0.72em] leading-[1.4]">
-                {children}
-              </small>
-            ),
-            a: ({ href, children, onClick, ...props }) => {
-              const safeHref =
-                typeof href === 'string' &&
-                (/^https?:\/\//i.test(href) || href.startsWith('#') || href.startsWith('/'))
-                  ? href
-                  : '#';
-              const sameBlogHashMatch = safeHref.match(
-                /^https?:\/\/blog\.projectfibre\.com\/(#\/.*)$/i
-              );
-              const isRouteHash = Boolean(sameBlogHashMatch) || safeHref.startsWith('#/');
-              const isSectionAnchor =
-                safeHref.startsWith('#') && !safeHref.startsWith('#/');
-              const external = safeHref.startsWith('http') && !sameBlogHashMatch;
-
-              return (
-                <a
-                  {...props}
-                  href={sameBlogHashMatch ? sameBlogHashMatch[1] : safeHref}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  onClick={(e) => {
-                    onClick?.(e);
-                    if (e.defaultPrevented) return;
-                    if (sameBlogHashMatch) {
-                      e.preventDefault();
-                      window.location.hash = sameBlogHashMatch[1];
-                    } else if (isRouteHash) {
-                      window.location.hash = safeHref;
-                    } else if (isSectionAnchor) {
-                      e.preventDefault();
-                      scrollToHeadingId(safeHref.slice(1));
-                    }
-                  }}
-                >
-                  {children}
-                </a>
-              );
-            },
-          img: ({ src, alt, ...props }) => (
-            <PreviewImage src={src} alt={alt} imgProps={props} />
-          ),
-          iframe: ({ src, title, width, height }) => {
-            if (!isAllowedIframeSrc(src)) {
-              return null;
-            }
-            const parsedHeight =
-              typeof height === 'string' || typeof height === 'number'
-                ? Number(height)
-                : 0;
-            const safeTitle =
-              typeof title === 'string' && title.trim()
-                ? title.trim()
-                : 'Embedded video';
-            return (
-              <div className="my-6">
-                <div
-                  className={
-                    parsedHeight > 0
-                      ? 'overflow-hidden rounded-2xl border border-border/70 bg-black shadow-md'
-                      : 'aspect-video w-full overflow-hidden rounded-2xl border border-border/70 bg-black shadow-md'
-                  }
-                >
-                  <iframe
-                    src={src}
-                    title={safeTitle}
-                    width={width || '100%'}
-                    height={
-                      parsedHeight > 0
-                        ? Math.min(Math.max(parsedHeight, 200), 720)
-                        : undefined
-                    }
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="h-full w-full block border-0"
-                  />
-                </div>
-                {safeTitle !== 'Embedded video' && (
-                  <p className="mt-2 text-center text-xs text-muted-foreground">
-                    {safeTitle}
-                  </p>
-                )}
-              </div>
-            );
-          },
-          video: ({ src, title, poster, children, ...props }) => {
-            const safeSrc = resolvePostAssetUrl(src);
-            const safePoster = resolvePostAssetUrl(poster);
-            if (!safeSrc && !children) {
-              return null;
-            }
-            const safeTitle =
-              typeof title === 'string' && title.trim() ? title.trim() : '';
-            return (
-              <div className="my-6">
-                <video
-                  {...props}
-                  controls
-                  src={safeSrc}
-                  poster={safePoster}
-                  className="w-full rounded-2xl border border-border/70 bg-black shadow-md"
-                >
-                  {children}
-                </video>
-                {safeTitle && safeTitle !== 'Embedded video' && (
-                  <p className="mt-2 text-center text-xs text-muted-foreground">
-                    {safeTitle}
-                  </p>
-                )}
-              </div>
-            );
-          },
-          source: ({ src, type }) => {
-            const safeSrc = resolvePostAssetUrl(src);
-            if (!safeSrc) return null;
-            return <source src={safeSrc} type={type} />;
-          },
-          blockquote: ({ children, ...props }) => {
-            const rawCallout = (props as Record<string, unknown>)['data-callout'];
-            if (typeof rawCallout === 'string' && rawCallout in CALLOUT_STYLES) {
-              const style = CALLOUT_STYLES[rawCallout as CalloutType];
-              const Icon = style.Icon;
-              return (
-                <aside
-                  aria-label={style.label}
-                  data-callout={rawCallout}
-                  className={`my-6 p-5 sm:p-6 rounded-2xl border backdrop-blur-sm ${style.container}`}
-                >
-                  <div
-                    className={`flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider mb-2 ${style.titleColor}`}
-                  >
-                    <Icon size={15} />
-                    <span>{style.label}</span>
-                  </div>
-                  <div className="text-[15px] leading-relaxed [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
-                    {children}
-                  </div>
-                </aside>
-              );
-            }
-
-            return <blockquote {...props}>{children}</blockquote>;
-          },
-          code: ({ className, children, ...props }) => (
-            <code {...props} className={className}>
-              {children}
-            </code>
-          ),
-          pre: ({ children, ...props }) => <pre {...props}>{children}</pre>,
-        }}
-        >
-          {cleanedMarkdown}
-        </ReactMarkdown>
+        <KitEmbedContext.Provider value={kitEmbeds}>
+          <ReactMarkdown
+            remarkPlugins={REMARK_PLUGINS}
+            rehypePlugins={REHYPE_PLUGINS}
+            components={MARKDOWN_COMPONENTS}
+          >
+            {cleanedMarkdown}
+          </ReactMarkdown>
+        </KitEmbedContext.Provider>
       </div>
     </div>
   );
 };
+
+export const MarkdownRenderer = React.memo(MarkdownRendererInner);
