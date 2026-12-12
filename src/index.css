@@ -1156,3 +1156,153 @@ a.bg-primary:active,
 .draft-cell-treadling {
   background-color: hsl(var(--treadling-fill));
 }
+
+/* ============================================================================
+   SECTION 5: AUTOMATIC KIT (CONVERTKIT) JS & HTML EMBED BLOG STYLING
+   Forces all third-party .formkit-form / .seva-form embeds inside posts to
+   automatically inherit active Project Fibre Day/Night & Kraken tokens.
+   ============================================================================ */
+
+#root [data-kit-embed] .formkit-form,
+body .formkit-modal .formkit-form,
+body .formkit-slide-in .formkit-form,
+body .formkit-sticky-bar .formkit-form {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  font-family: var(--font-body) !important;
+  background-color: var(--glass-card-bg) !important;
+  color: hsl(var(--card-foreground)) !important;
+  border: 1px solid hsla(var(--border) / 0.72) !important;
+  border-radius: var(--radius) !important;
+  backdrop-filter: blur(16px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inset-top),
+    inset 0 -1px 0 0 var(--glass-inset-bottom),
+    var(--glass-drop-shadow) !important;
+  overflow: hidden !important;
+}
+
+:root[data-ui="kraken"] #root [data-kit-embed] .formkit-form,
+:root[data-ui="kraken"] body .formkit-modal .formkit-form,
+:root[data-ui="kraken"] body .formkit-slide-in .formkit-form,
+:root[data-ui="kraken"] body .formkit-sticky-bar .formkit-form {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+#root [data-kit-embed] .formkit-form [data-element="column"]:not(:has(> .formkit-background)) {
+  background-color: transparent !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-header,
+#root [data-kit-embed] .formkit-form .formkit-header h1,
+#root [data-kit-embed] .formkit-form .formkit-header h2,
+#root [data-kit-embed] .formkit-form .formkit-header h3 {
+  font-family: var(--font-heading) !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--heading-tracking) !important;
+  line-height: var(--heading-leading) !important;
+  color: hsl(var(--foreground)) !important;
+  text-transform: none !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-subheader,
+#root [data-kit-embed] .formkit-form .formkit-subheader p,
+#root [data-kit-embed] .formkit-form .formkit-guarantee,
+#root [data-kit-embed] .formkit-form [data-group="checkboxes"] label {
+  font-family: var(--font-body) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  opacity: 1 !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-input,
+#root [data-kit-embed] .formkit-form [data-group="dropdown"] select {
+  width: 100% !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.45 !important;
+  padding: 0.72rem 1.2rem !important;
+  background-color: hsla(var(--background) / 0.8) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsla(var(--border) / 0.8) !important;
+  border-radius: 9999px !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-input::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+  opacity: 1 !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-input:focus,
+#root [data-kit-embed] .formkit-form [data-group="dropdown"] select:focus {
+  outline: none !important;
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 2px hsla(var(--ring) / 0.35) !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-submit,
+#root [data-kit-embed] .formkit-form .formkit-button {
+  background-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+  background-image: var(--glass-primary-sheen) !important;
+  box-shadow: var(--glass-primary-shadow) !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform 140ms ease, filter 150ms ease !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-submit > span,
+#root [data-kit-embed] .formkit-form .formkit-button > span {
+  padding: 0.72rem 1.5rem !important;
+  color: inherit !important;
+  font-weight: 600 !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-submit:hover,
+#root [data-kit-embed] .formkit-form .formkit-submit:focus-visible,
+#root [data-kit-embed] .formkit-form .formkit-button:hover,
+#root [data-kit-embed] .formkit-form .formkit-button:focus-visible {
+  filter: brightness(1.06) !important;
+  outline: none !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-spinner > div {
+  background-color: hsl(var(--primary-foreground)) !important;
+}
+
+#root [data-kit-embed] .formkit-form [data-group="checkboxes"] input[type="checkbox"]:checked + label::before {
+  background-color: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-alert {
+  border-radius: 0.75rem !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.875rem !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-alert-success {
+  background-color: hsla(var(--muted) / 0.75) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+#root [data-kit-embed] .formkit-form .formkit-alert-error {
+  background-color: hsla(var(--destructive) / 0.12) !important;
+  border-color: hsla(var(--destructive) / 0.65) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.dark #root [data-kit-embed] .formkit-form .formkit-powered-by-convertkit[data-variant="dark"] {
+  filter: invert(0.92) hue-rotate(180deg);
+  opacity: 0.85;
+}
+
