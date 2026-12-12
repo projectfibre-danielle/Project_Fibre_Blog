@@ -1,4 +1,5 @@
 import { BlogPost } from '../types/blog';
+import { resolvePostAssetUrl } from './media';
 
 export const PARENT_BRAND_ORIGIN = 'https://projectfibre.com';
 export const WEAVE_APP_ORIGIN = 'https://weave.projectfibre.com';
@@ -87,10 +88,11 @@ function buildWebSiteNode() {
 }
 
 function resolveAbsoluteImage(image?: string): string {
-  if (!image) return DEFAULT_BRAND_IMAGE;
-  if (/^https?:\/\//i.test(image)) return image;
-  if (image.startsWith('/')) return `${SITE_ORIGIN}${image}`;
-  return `${SITE_ORIGIN}/${image}`;
+  const resolved = resolvePostAssetUrl(image);
+  if (!resolved) return DEFAULT_BRAND_IMAGE;
+  if (/^https?:\/\//i.test(resolved)) return resolved;
+  if (resolved.startsWith('/')) return `${SITE_ORIGIN}${resolved}`;
+  return `${SITE_ORIGIN}/${resolved}`;
 }
 
 export function applyHomeSeo(postsCount: number) {

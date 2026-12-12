@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -7,7 +7,10 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
 import { AlertOctagon, AlertTriangle, ImageOff, Info, Lightbulb, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { extractVerifiedKitEmbeds } from '../utils/kitEmbed';
+import { resolvePostAssetUrl } from '../utils/media';
 import { InteractiveWeavingDraft } from './InteractiveWeavingDraft';
+import { KitEmbed } from './KitEmbed';
 import { WeaveAppCallout } from './WeaveAppCallout';
 
 interface MarkdownRendererProps {
@@ -19,9 +22,12 @@ interface TocItem {
   text: string;
 }
 
-const TOC_MARKER_REGEX = /^\s*(?:\[\s*toc\s*\]|<!--\s*toc\s*-->)\s*$/i;
+const TOC_MARKER_REGEX =
+  /^\s*(?:<p(?:\s+[^>]*)?>\s*)?(?:\[\s*toc\s*\]|<!--\s*toc\s*-->)(?:\s*<\/p>)?\s*$/i;
 const ATX_HEADING_REGEX = /^(#{2,3})[ \t]+(.+?)[ \t]*#*[ \t]*$/;
 const HTML_HEADING_REGEX = /<h([23])(?:\s+[^>]*)?>([\s\S]*?)<\/h\1>/gi;
+const BLOCKQUOTE_INDENTED_HTML_REGEX =
+  /^(\s{0,3}(?:>[ \t]?)+)(?:[ \t]{4,}|\t+)(<\/?[a-zA-Z!][\s\S]*)$/;
 
 function slugifyHeading(plainText: string): string {
   const cleaned = plainText
@@ -95,9 +101,15 @@ function prepareMarkdownAndToc(rawMarkdown: string): {
       continue;
     }
 
-    outputLines.push(line);
+    // Prevent indented HTML inside blockquotes (e.g. `>     <img ... />`) from becoming code blocks
+    const blockquoteHtmlMatch = line.match(BLOCKQUOTE_INDENTED_HTML_REGEX);
+    const normalizedLine = blockquoteHtmlMatch
+      ? `${blockquoteHtmlMatch[1]}${blockquoteHtmlMatch[2]}`
+      : line;
 
-    const atxMatch = line.match(ATX_HEADING_REGEX);
+    outputLines.push(normalizedLine);
+
+    const atxMatch = normalizedLine.match(ATX_HEADING_REGEX);
     if (atxMatch) {
       const level = atxMatch[1].length as 2 | 3;
       const plainText = stripInlineMarkdownAndHtmlForHeading(atxMatch[2]);
@@ -110,7 +122,7 @@ function prepareMarkdownAndToc(rawMarkdown: string): {
 
     HTML_HEADING_REGEX.lastIndex = 0;
     let htmlMatch: RegExpExecArray | null;
-    while ((htmlMatch = HTML_HEADING_REGEX.exec(line)) !== null) {
+    while ((htmlMatch = HTML_HEADING_REGEX.exec(normalizedLine)) !== null) {
       const level = Number(htmlMatch[1]) as 2 | 3;
       const plainText = stripInlineMarkdownAndHtmlForHeading(htmlMatch[2]);
       const id = nextHeadingId(plainText, seenCounts);
@@ -276,6 +288,8 @@ const ALLOWED_TEXT_ALIGN = new Set(['left', 'center', 'right', 'justify']);
 const SAFE_COLOR_REGEX =
   /^(#[0-9a-fA-F]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(0|1|0?\.\d+)\s*\)|[a-zA-Z]{3,20})$/;
 const ALLOWED_DECORATION = new Set(['none', 'underline', 'line-through', 'overline']);
+const ALLOWED_FONT_STYLE = new Set(['normal', 'italic']);
+const SAFE_FONT_WEIGHT_REGEX = /^(?:normal|bold|[1-9]00)$/i;
 const SAFE_LENGTH_REGEX =
   /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|em|rem|%|ch|ex)$|^0$/i;
 const SAFE_FONT_SIZE_REGEX =
@@ -300,8 +314,17 @@ function sanitizeInlineStyle(rawStyle: unknown): React.CSSProperties | undefined
     if (typeof styleObj.color === 'string' && SAFE_COLOR_REGEX.test(styleObj.color.trim())) {
       clean.color = styleObj.color.trim();
     }
+    if (typeof styleObj.backgroundColor === 'string' && SAFE_COLOR_REGEX.test(styleObj.backgroundColor.trim())) {
+      clean.backgroundColor = styleObj.backgroundColor.trim();
+    }
     if (typeof styleObj.textDecoration === 'string' && ALLOWED_DECORATION.has(styleObj.textDecoration.trim().toLowerCase())) {
       clean.textDecoration = styleObj.textDecoration.trim().toLowerCase();
+    }
+    if (typeof styleObj.fontStyle === 'string' && ALLOWED_FONT_STYLE.has(styleObj.fontStyle.trim().toLowerCase())) {
+      clean.fontStyle = styleObj.fontStyle.trim().toLowerCase() as React.CSSProperties['fontStyle'];
+    }
+    if (typeof styleObj.fontWeight === 'string' && SAFE_FONT_WEIGHT_REGEX.test(styleObj.fontWeight.trim())) {
+      clean.fontWeight = styleObj.fontWeight.trim() as React.CSSProperties['fontWeight'];
     }
     if (typeof styleObj.fontSize === 'string' && SAFE_FONT_SIZE_REGEX.test(styleObj.fontSize.trim())) {
       clean.fontSize = styleObj.fontSize.trim();
@@ -328,8 +351,14 @@ function sanitizeInlineStyle(rawStyle: unknown): React.CSSProperties | undefined
       clean.paddingRight = val;
     } else if (prop === 'color' && SAFE_COLOR_REGEX.test(val)) {
       clean.color = val;
+    } else if (prop === 'background-color' && SAFE_COLOR_REGEX.test(val)) {
+      clean.backgroundColor = val;
     } else if (prop === 'text-decoration' && ALLOWED_DECORATION.has(val.toLowerCase())) {
       clean.textDecoration = val.toLowerCase();
+    } else if (prop === 'font-style' && ALLOWED_FONT_STYLE.has(val.toLowerCase())) {
+      clean.fontStyle = val.toLowerCase() as React.CSSProperties['fontStyle'];
+    } else if (prop === 'font-weight' && SAFE_FONT_WEIGHT_REGEX.test(val)) {
+      clean.fontWeight = val as React.CSSProperties['fontWeight'];
     } else if (prop === 'font-size' && SAFE_FONT_SIZE_REGEX.test(val)) {
       clean.fontSize = val;
     }
@@ -341,9 +370,22 @@ function rehypeSafeInlineStyles() {
   return (tree: any) => {
     const walk = (node: any) => {
       if (!node || typeof node !== 'object') return;
-      if (node.type === 'element' && node.properties && 'style' in node.properties) {
-        const cleaned = sanitizeInlineStyle(node.properties.style);
-        if (cleaned) {
+      if (node.type === 'element' && node.properties) {
+        const cleaned =
+          'style' in node.properties
+            ? sanitizeInlineStyle(node.properties.style) || {}
+            : {};
+
+        // Convert deprecated HTML `align` attribute on block/cell elements into safe inline textAlign
+        if (node.tagName !== 'img' && typeof node.properties.align === 'string') {
+          const alignVal = node.properties.align.trim().toLowerCase();
+          if (ALLOWED_TEXT_ALIGN.has(alignVal) && !cleaned.textAlign) {
+            cleaned.textAlign = alignVal as React.CSSProperties['textAlign'];
+          }
+          delete node.properties.align;
+        }
+
+        if (Object.keys(cleaned).length > 0) {
           const cssText = Object.entries(cleaned)
             .map(([k, v]) => {
               const kebab = k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
@@ -351,7 +393,7 @@ function rehypeSafeInlineStyles() {
             })
             .join('; ');
           node.properties.style = cssText;
-        } else {
+        } else if ('style' in node.properties) {
           delete node.properties.style;
         }
       }
@@ -363,16 +405,6 @@ function rehypeSafeInlineStyles() {
     };
     walk(tree);
   };
-}
-
-function isSafeMediaUrl(src: unknown): src is string {
-  if (typeof src !== 'string') return false;
-  const trimmed = src.trim();
-  if (!trimmed) return false;
-  return (
-    /^https?:\/\//i.test(trimmed) ||
-    (trimmed.startsWith('/') && !trimmed.startsWith('//'))
-  );
 }
 
 function isAllowedIframeSrc(src: unknown): src is string {
@@ -395,23 +427,44 @@ function isAllowedIframeSrc(src: unknown): src is string {
 
 const SANITIZE_SCHEMA = {
   ...defaultSchema,
-  tagNames: [
-    ...(defaultSchema.tagNames || []),
-    'iframe',
-    'video',
-    'source',
-    'div',
-    'span',
-    'small',
-    'u',
-    'interactive-draft',
-    'weave-callout',
-  ],
+  tagNames: Array.from(
+    new Set([
+      ...(defaultSchema.tagNames || []),
+      'iframe',
+      'video',
+      'source',
+      'div',
+      'span',
+      'small',
+      'u',
+      'mark',
+      'del',
+      'sup',
+      'sub',
+      'kbd',
+      'details',
+      'summary',
+      'figure',
+      'figcaption',
+      'table',
+      'thead',
+      'tbody',
+      'tfoot',
+      'tr',
+      'th',
+      'td',
+      'caption',
+      'kit-embed',
+      'interactive-draft',
+      'weave-callout',
+    ])
+  ),
   attributes: {
     ...defaultSchema.attributes,
     div: [
       ...(defaultSchema.attributes?.div || []),
       'style',
+      'align',
       'className',
       'dataDraft',
       'data-draft',
@@ -421,13 +474,31 @@ const SANITIZE_SCHEMA = {
       'data-weave-callout',
     ],
     span: [...(defaultSchema.attributes?.span || []), 'style', 'className'],
-    p: [...(defaultSchema.attributes?.p || []), 'style'],
+    p: [...(defaultSchema.attributes?.p || []), 'style', 'align'],
+    img: [...(defaultSchema.attributes?.img || []), 'style', 'align', 'width', 'height'],
     small: ['style'],
     u: ['style'],
-    h1: [...(defaultSchema.attributes?.h1 || []), 'style'],
-    h2: [...(defaultSchema.attributes?.h2 || []), 'style'],
-    h3: [...(defaultSchema.attributes?.h3 || []), 'style'],
-    h4: [...(defaultSchema.attributes?.h4 || []), 'style'],
+    mark: ['style'],
+    del: ['style'],
+    sup: ['style'],
+    sub: ['style'],
+    kbd: ['style'],
+    details: ['open', 'style'],
+    summary: ['style'],
+    figure: ['style', 'align'],
+    figcaption: ['style', 'align'],
+    table: [...(defaultSchema.attributes?.table || []), 'style', 'align'],
+    thead: [...(defaultSchema.attributes?.thead || []), 'style'],
+    tbody: [...(defaultSchema.attributes?.tbody || []), 'style'],
+    tfoot: [...(defaultSchema.attributes?.tfoot || []), 'style'],
+    tr: [...(defaultSchema.attributes?.tr || []), 'style'],
+    th: [...(defaultSchema.attributes?.th || []), 'style', 'align', 'colSpan', 'rowSpan'],
+    td: [...(defaultSchema.attributes?.td || []), 'style', 'align', 'colSpan', 'rowSpan'],
+    caption: ['style', 'align'],
+    h1: [...(defaultSchema.attributes?.h1 || []), 'style', 'align'],
+    h2: [...(defaultSchema.attributes?.h2 || []), 'style', 'align'],
+    h3: [...(defaultSchema.attributes?.h3 || []), 'style', 'align'],
+    h4: [...(defaultSchema.attributes?.h4 || []), 'style', 'align'],
     ul: [...(defaultSchema.attributes?.ul || []), 'style'],
     ol: [...(defaultSchema.attributes?.ol || []), 'style'],
     li: [...(defaultSchema.attributes?.li || []), 'style'],
@@ -437,6 +508,7 @@ const SANITIZE_SCHEMA = {
       'dataCallout',
       'data-callout',
     ],
+    'kit-embed': ['dataKitIdx', 'data-kit-idx'],
     'interactive-draft': ['dataDraft', 'data-draft'],
     'weave-callout': ['title', 'description', 'label', 'href', 'compact'],
     code: [
@@ -542,12 +614,18 @@ const CALLOUT_STYLES: Record<
 const PreviewImage: React.FC<{
   src?: string;
   alt?: string;
-  imgProps?: React.ImgHTMLAttributes<HTMLImageElement>;
+  imgProps?: React.ImgHTMLAttributes<HTMLImageElement> & { align?: string };
 }> = ({ src, alt, imgProps }) => {
+  const resolvedSrc = resolvePostAssetUrl(src);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
+
   const label = typeof alt === 'string' && alt.trim() ? alt.trim() : '';
 
-  if (!isSafeMediaUrl(src) || failed) {
+  if (!resolvedSrc || failed) {
     return (
       <span className="my-5 flex items-center justify-center gap-2 rounded-2xl border border-border/65 bg-muted px-4 py-8 text-xs text-muted-foreground">
         <ImageOff className="h-4 w-4 shrink-0" />
@@ -556,15 +634,29 @@ const PreviewImage: React.FC<{
     );
   }
 
+  const {
+    align,
+    className: extraClassName,
+    ...restImgProps
+  } = imgProps || {};
+  const normalizedAlign =
+    typeof align === 'string' ? align.trim().toLowerCase() : 'center';
+  const alignMarginClass =
+    normalizedAlign === 'left'
+      ? 'mr-auto ml-0'
+      : normalizedAlign === 'right'
+      ? 'ml-auto mr-0'
+      : 'mx-auto';
+
   return (
     <span className="block my-6">
       <img
-        {...imgProps}
-        src={src.trim()}
+        {...restImgProps}
+        src={resolvedSrc}
         alt={label || 'Article illustration'}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="mx-auto max-h-[480px] max-w-full h-auto rounded-2xl border border-border/60 shadow-sm object-contain"
+        className={`${alignMarginClass} block max-h-[480px] max-w-full h-auto rounded-2xl border border-border/60 shadow-sm object-contain ${extraClassName || ''}`.trim()}
       />
       {label && label !== 'Image' && label !== 'Article illustration' && (
         <span className="block mt-2 text-xs text-muted-foreground text-center">
@@ -579,9 +671,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
   const { isKraken } = useTheme();
   const safeContent = typeof content === 'string' ? content : '';
 
-  const { cleanedMarkdown, tocItems, hasTocMarker } = useMemo(
-    () => prepareMarkdownAndToc(safeContent),
+  const { markdown: markdownWithKitPlaceholders, embeds: kitEmbeds } = useMemo(
+    () => extractVerifiedKitEmbeds(safeContent),
     [safeContent]
+  );
+
+  const { cleanedMarkdown, tocItems, hasTocMarker } = useMemo(
+    () => prepareMarkdownAndToc(markdownWithKitPlaceholders),
+    [markdownWithKitPlaceholders]
   );
 
   const showToc =
@@ -652,8 +749,19 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
             [rehypeKatex, { throwOnError: false, strict: false }],
           ]}
           components={{
-            // Interactive weaving draft & Weave app CTA embeds
+            // Interactive weaving draft, Weave app CTA & verified Kit newsletter embeds
             ...({
+              'kit-embed': (props: Record<string, unknown>) => {
+                const rawIdx = props['data-kit-idx'] ?? props.dataKitIdx;
+                const idx =
+                  typeof rawIdx === 'string' || typeof rawIdx === 'number'
+                    ? Number(rawIdx)
+                    : -1;
+                const embed =
+                  Number.isInteger(idx) && idx >= 0 ? kitEmbeds[idx] : undefined;
+                if (!embed) return null;
+                return <KitEmbed embed={embed} />;
+              },
               'interactive-draft': () => <InteractiveWeavingDraft />,
               'weave-callout': (props: Record<string, unknown>) => (
                 <WeaveAppCallout
@@ -667,6 +775,21 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                 />
               ),
             } as Record<string, React.ComponentType<any>>),
+            p: ({ node, children, ...props }) => {
+              const hasCustomBlockEmbed =
+                Array.isArray(node?.children) &&
+                node.children.some(
+                  (c: any) =>
+                    c?.type === 'element' &&
+                    (c.tagName === 'kit-embed' ||
+                      c.tagName === 'interactive-draft' ||
+                      c.tagName === 'weave-callout')
+                );
+              if (hasCustomBlockEmbed) {
+                return <>{children}</>;
+              }
+              return <p {...props}>{children}</p>;
+            },
             div: ({ children, ...props }) => {
               const record = props as Record<string, unknown>;
               if (
@@ -795,8 +918,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
             );
           },
           video: ({ src, title, poster, children, ...props }) => {
-            const safeSrc = isSafeMediaUrl(src) ? src.trim() : undefined;
-            const safePoster = isSafeMediaUrl(poster) ? poster.trim() : undefined;
+            const safeSrc = resolvePostAssetUrl(src);
+            const safePoster = resolvePostAssetUrl(poster);
             if (!safeSrc && !children) {
               return null;
             }
@@ -822,8 +945,9 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
             );
           },
           source: ({ src, type }) => {
-            if (!isSafeMediaUrl(src)) return null;
-            return <source src={src.trim()} type={type} />;
+            const safeSrc = resolvePostAssetUrl(src);
+            if (!safeSrc) return null;
+            return <source src={safeSrc} type={type} />;
           },
           blockquote: ({ children, ...props }) => {
             const rawCallout = (props as Record<string, unknown>)['data-callout'];

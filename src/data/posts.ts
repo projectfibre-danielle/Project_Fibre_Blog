@@ -5,6 +5,7 @@ import {
   CraftCategory,
   GaugeSpec,
 } from '../types/blog';
+import { resolvePostAssetUrl } from '../utils/media';
 import { buildYouTubeVideoData } from '../utils/youtube';
 import postsData from './posts.json';
 
@@ -29,8 +30,11 @@ function stripMarkdownAndHtml(raw: string): string {
   return raw
     .replace(/\[\[\s*(?:interactive-draft|weaving-draft|weave-callout|open-in-weave)\s*\]\]/gi, ' ')
     .replace(/\{\{\s*(?:interactive-draft|weaving-draft)\s*\}\}/gi, ' ')
+    .replace(/^\s*(?:<p(?:\s+[^>]*)?>\s*)?(?:\[\s*toc\s*\]|<!--\s*toc\s*-->)(?:\s*<\/p>)?\s*$/gim, ' ')
     .replace(/<interactive-draft[^>]*>[\s\S]*?<\/interactive-draft>/gi, ' ')
     .replace(/<weave-callout[^>]*>[\s\S]*?<\/weave-callout>/gi, ' ')
+    .replace(/<kit-embed[^>]*>[\s\S]*?<\/kit-embed>/gi, ' ')
+    .replace(/<form[\s\S]*?<\/form>/gi, ' ')
     .replace(/<iframe[\s\S]*?<\/iframe>/gi, ' ')
     .replace(/<video[\s\S]*?<\/video>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -108,11 +112,6 @@ function extractFirstTwoSentences(rawMarkdown: string, fallbackSummary: string):
   return `${rawSlice.replace(/\.+$/, '').trimEnd()}...`;
 }
 
-function isSafeThumbnailUrl(url: string): boolean {
-  const trimmed = url.trim();
-  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith('/');
-}
-
 function extractFirstImageFromMarkdown(raw: string): string | undefined {
   if (typeof raw !== 'string' || !raw.trim()) return undefined;
 
@@ -124,13 +123,13 @@ function extractFirstImageFromMarkdown(raw: string): string | undefined {
 
   if (mdMatch && htmlMatch) {
     const chosen = mdMatch.index <= htmlMatch.index ? mdMatch[1] : htmlMatch[1];
-    return isSafeThumbnailUrl(chosen) ? chosen.trim() : undefined;
+    return resolvePostAssetUrl(chosen);
   }
-  if (mdMatch && isSafeThumbnailUrl(mdMatch[1])) {
-    return mdMatch[1].trim();
+  if (mdMatch) {
+    return resolvePostAssetUrl(mdMatch[1]);
   }
-  if (htmlMatch && isSafeThumbnailUrl(htmlMatch[1])) {
-    return htmlMatch[1].trim();
+  if (htmlMatch) {
+    return resolvePostAssetUrl(htmlMatch[1]);
   }
   return undefined;
 }
@@ -212,10 +211,7 @@ function normalizeAuthor(rawAuthor: unknown): AuthorProfile {
         typeof obj.role === 'string' && obj.role.trim()
           ? obj.role.trim()
           : DEFAULT_AUTHOR.role,
-      avatar:
-        typeof obj.avatar === 'string' && obj.avatar.trim()
-          ? obj.avatar.trim()
-          : undefined,
+      avatar: resolvePostAssetUrl(obj.avatar),
     };
   }
   return DEFAULT_AUTHOR;
@@ -398,12 +394,7 @@ function normalizePost(raw: unknown, index: number): BlogPost | null {
     customDuration: record.videoDuration ?? rawVideoObj?.duration,
   });
 
-  const coverImage =
-    typeof record.coverImage === 'string' && record.coverImage.trim()
-      ? record.coverImage.trim()
-      : typeof record.image === 'string' && record.image.trim()
-      ? record.image.trim()
-      : undefined;
+  const coverImage = resolvePostAssetUrl(record.coverImage ?? record.image);
 
   const thumbnailImage =
     coverImage ||
@@ -461,9 +452,19 @@ const rawList = Array.isArray(postsData)
   ? ((postsData as Record<string, unknown>).posts as unknown[])
   : [];
 
+function getPublishSortTimestamp(post: BlogPost): number {
+  const candidate = post.publishedDate || post.isoDate;
+  if (!candidate) return 0;
+  const parsed = Date.parse(candidate);
+  if (!Number.isNaN(parsed)) return parsed;
+  const isoParsed = Date.parse(post.isoDate);
+  return Number.isNaN(isoParsed) ? 0 : isoParsed;
+}
+
 export const INITIAL_POSTS: BlogPost[] = rawList
   .map((item, idx) => normalizePost(item, idx))
-  .filter((post): post is BlogPost => post !== null);
+  .filter((post): post is BlogPost => post !== null)
+  .sort((a, b) => getPublishSortTimestamp(b) - getPublishSortTimestamp(a));
 
 export const posts = INITIAL_POSTS;
 export default INITIAL_POSTS;

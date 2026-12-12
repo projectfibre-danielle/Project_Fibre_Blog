@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { resolvePostAssetUrl } from '../utils/media';
 
 interface ResilientImageProps {
   src?: string;
@@ -15,9 +16,14 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   fallbackLabel,
   hideOnError = false,
 }) => {
+  const resolvedSrc = resolvePostAssetUrl(src);
   const [failed, setFailed] = useState(false);
 
-  if (!src || failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
+
+  if (!resolvedSrc || failed) {
     if (hideOnError) {
       return null;
     }
@@ -53,7 +59,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
