@@ -1,6 +1,5 @@
 /**
- * @license
- * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Project Fibre. All rights reserved.
  */
 
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';

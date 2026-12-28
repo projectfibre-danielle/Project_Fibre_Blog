@@ -13,3 +13,6 @@ All `Project Fibre: Weave` Day/Night HSL variables, glossy liquid surface utilit
 1. Push changes to the `main` branch on GitHub (`Project_Fibre_Blog`).
 2. Under **Settings → Pages**, set **Source** to **GitHub Actions**.
 3. The workflow at `.github/workflows/deploy.yml` builds `dist/` with Vite `base: '/Project_Fibre_Blog/'` and deploys automatically to GitHub Pages.
+
+## License
+Copyright © 2026 Project Fibre. All rights reserved. See [LICENSE](./LICENSE) for details.
