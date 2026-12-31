@@ -1,5 +1,23 @@
 [
   {
+    "draftId": "fb23b9a9-e280-46fa-931e-447429338c89",
+    "activeDraftId": "fb23b9a9-e280-46fa-931e-447429338c89",
+    "editingId": null,
+    "title": "Ready, Sett, Weave: Samples of EPI Methods",
+    "slug": "ready-sett-weave-samples-of-epi-methods",
+    "date": "2026-12-31",
+    "publishedDate": null,
+    "updatedDate": "",
+    "setUpdatedDate": false,
+    "categoryTags": "Weaving, Weaving Project, Weave Sample, Ashenhurst Rule",
+    "summary": "Finding EPI usually comes down to two main methods: using WPI or using the Ashenhurst Rule to find EPI. The Ashenhurst rule makes great sense for dense commercial yarn, but what of the loftier fibres? I decided to test both methods to find my preferred EPI using Knit Picks Palette in fingering weight with a 2/2 twill plaid warp.",
+    "content": "## Finding EPI\n\n<div style=\"text-indent: 2em\">\n\nThere are two main methods to finding EPI. The first method uses simple math and the wraps per inch of yarn. The second method is known as the Ashenhurst rule, which is more complex mathematically but still simple enough using a calculator.\n\n</div>\n\n## Ashenhurst Rule\n\nFiller\n\n## Planning The Samples\n\ntest",
+    "createdAt": null,
+    "savedAt": "2026-12-31T17:19:16.548Z",
+    "publishedAt": null,
+    "syncedAt": "2026-12-31T17:48:15.458Z"
+  },
+  {
     "draftId": "caf430c5-3228-4a65-8792-ae15a35fef61",
     "activeDraftId": "caf430c5-3228-4a65-8792-ae15a35fef61",
     "editingId": "b267b7d7-8e62-4447-a5eb-8b8710c7aabd",
